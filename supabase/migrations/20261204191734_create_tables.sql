@@ -1,6 +1,6 @@
 -- Puzzles
 
-create table if no exists puzzles {
+create table public.puzzles (
   id text primary key,
   fen text not null,
   moves text not null,
@@ -11,8 +11,8 @@ create table if no exists puzzles {
   themes text not null,
   game_url text not null,
   opening_tags text,
-  daily_date date,
-};
+  daily_date date
+);
 
 create index puzzles_rating_idx
 on public.puzzles (rating);
