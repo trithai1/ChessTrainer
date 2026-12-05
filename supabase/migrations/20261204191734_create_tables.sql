@@ -322,11 +322,111 @@ alter table public.versus_rounds enable row level security;
 alter table public.versus_submissions enable row level security;
 alter table public.matches enable row level security;
 
+-- Remove existing client privileges
 revoke all on table
-    public.puzzles,
-    public.games,
-    public.challenges
+  public.puzzles,
+  public.games,
+  public.challenges,
+  public.profiles,
+  public.challenge_attempts,
+  public.versus,
+  public.versus_rounds,
+  public.versus_submissions,
+  public.matches
 from public, anon, authenticated;
 
-grant select on table public.puzzles to service_role;
-grant select on table public.games to service_role;
+-- Allow authenticated users to read permitted rows
+grant select on table
+  public.profiles,
+  public.challenge_attempts,
+  public.versus,
+  public.versus_rounds,
+  public.versus_submissions,
+  public.matches
+to authenticated;
+
+-- Allow username changes
+grant update (username)
+on public.profiles
+to authenticated;
+
+-- Allow trusted backend access
+grant all on table
+  public.puzzles,
+  public.games,
+  public.challenges,
+  public.profiles,
+  public.challenge_attempts,
+  public.versus,
+  public.versus_rounds,
+  public.versus_submissions,
+  public.matches
+to service_role;
+
+-- Poliicies
+
+  -- Profiles
+
+create policy "Users can read profiles"
+on public.profiles
+for select
+to authenticated
+using (true);
+
+create policy "Users can update own profile"
+on public.profiles
+for update
+to authenticated
+using (auth.uid() = id)
+with check (auth.uid() = id);
+
+  -- Challenge Attemps
+
+create policy "Users can read own attempts"
+on public.challenge_attempts
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+  -- Versus
+
+create policy "Players can read own versus"
+on public.versus
+for select
+to authenticated
+using (
+  auth.uid() in (player1_id, player2_id)
+);
+
+  -- Versus rounds
+
+create policy "Players can read own versus rounds"
+on public.versus_rounds
+for select
+to authenticated
+using (
+  exists (
+    select 1
+    from public.versus v
+    where v.id = versus_rounds.versus_id
+    and auth.uid() in (v.player1_id, v.player2_id)
+  )
+);
+
+  -- Versus submissions
+
+create policy "Players can read own submissions"
+on public.versus_submissions
+for select
+to authenticated
+using (auth.uid() = player_id);
+
+  -- Matches
+
+create policy "Players can read own matches"
+on public.matches
+for select
+to authenticated
+using (
+  auth.uid() in (white_player_id, black_player_id)
+);
