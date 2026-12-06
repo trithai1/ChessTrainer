@@ -11,7 +11,7 @@ create table public.puzzles (
   themes text not null,
   game_url text not null,
   opening_tags text,
-  daily_date date
+  daily_date bigint
 );
 
 create index puzzles_rating_idx
@@ -34,6 +34,8 @@ create table public.games (
   black_elo smallint,
   white_rating_diff smallint,
   black_rating_diff smallint,
+  white_title text,
+  black_title text,
   eco text,
   opening text,
   time_control text,
