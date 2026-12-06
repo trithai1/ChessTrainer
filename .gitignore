@@ -23,5 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-!.env.example
+# Ignore all .env files except example
 .env
+.env.*
+!.env.example
