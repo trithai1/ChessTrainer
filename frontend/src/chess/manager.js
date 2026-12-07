@@ -451,15 +451,15 @@ function initializeSidePanel(challengeSession) {
 }
 
 async function setupChallenge(challengeSession = null) {
-  if (challenge.challenge !== undefined && challenge.solved !== true) return;
+  if (challenge.challenge === undefined || challenge.solved === true) {
+    challengeSession = await challenge.nextChallenge(challengeSession);
+    localStorage.setItem("challengeSession", JSON.stringify(challengeSession));
 
-  challengeSession = await challenge.nextChallenge(challengeSession);
-  localStorage.setItem("challengeSession", JSON.stringify(challengeSession));
-
-  removeChessPieces();
-  removeHelpers();
-  svg_utils.removeAllSVG();
-
+    removeChessPieces();
+    removeHelpers();
+    svg_utils.removeAllSVG();
+  }
+  
   let chess, firstMove;
   if (challenge.challenge.type === ChessChallenge.PUZZLE) {
     chess = new Chess(challenge.challenge.puzzle.fen);
