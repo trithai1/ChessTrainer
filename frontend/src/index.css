@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@utility text-outline {
+  -webkit-text-stroke: 1px var(--text-outline-color, black);
+}
+
+@utility text-outline-* {
+  -webkit-text-stroke: calc(--value(integer) * 1px) var(--text-outline-color, black);
+  -webkit-text-stroke: --value([length]) var(--text-outline-color, black);
+
+  --text-outline-color: --value(--color-*);
+  --text-outline-color: --value([color]);
+}
+
 :root {
     --cell-highlight: rgb(101, 185, 230, .35);
     --svg-index: 60;

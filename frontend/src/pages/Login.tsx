@@ -12,6 +12,9 @@ export function Login() {
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email")?.toString() ?? "";
     const password = formData.get("password")?.toString() ?? "";
+    const rememberMe = formData.get("rememberMe")?.toString() ?? "";
+
+    console.log(email, password, rememberMe);
 
     const { error } = await login(email, password);
     setError(error?.message ?? "");
@@ -21,6 +24,7 @@ export function Login() {
     const { error } = await loginWithGoogle();
     setError(error?.message ?? "");
   }
+  
   return (
     <div className="game h-screen">
       {error !== "" && <div>{error}</div>}
@@ -28,7 +32,7 @@ export function Login() {
         flex flex-col
         w-[90vw] max-w-lg
         bg-black/15 backdrop-blur-[2px]
-        border border-white/20
+        border-3 border-white/20
         rounded-xl shadow-2xl
         p-5 sm:p-8 md:p-12
         gap-4 md:gap-6
@@ -39,7 +43,7 @@ export function Login() {
 
         <form onSubmit={handleLogin} className="flex flex-col gap-4 md:gap-6">
           <input
-            className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80"
+            className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80 bg-black/20"
             type="text"
             name="username"
             placeholder="Username"
@@ -47,7 +51,7 @@ export function Login() {
           />
 
           <input
-            className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80"
+            className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80 bg-black/20"
             type="password"
             name="password"
             placeholder="Password"
@@ -58,19 +62,19 @@ export function Login() {
             Login
           </button>
 
-          <div className="flex flex-wrap justify-between items-center gap-4 text-sm md:text-base">
-            <label className="flex items-center gap-2 text-gray-100 font-[550]">
+          <div className="flex flex-wrap justify-between items-center gap-4 text-sm md:text-base bg-black/20 p-2 rounded-xl">
+            <label className="flex items-center gap-2 text-gray-100 text-lg">
               <input type="checkbox" />
               Remember me
             </label>
 
-            <NavLink to="/reset-password">
+            <NavLink className="text-gray-100 text-lg" to="/reset-password">
               Reset password
             </NavLink>
           </div>
         </form>
 
-        <button type="button" onClick={handleGoogleLogin} className="py-3 md:py-4 text-base md:text-lg">
+        <button type="button" onClick={handleGoogleLogin} className="py-3 md:py-4 text-base md:text-lg text-gray-100 bg-black/20 p-2 rounded-xl font-bold text-outline-[.5px]">
           Continue with Google
         </button>
       </div>
