@@ -1,10 +1,30 @@
-import { useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { NavLink } from "react-router";
 import { login, loginWithGoogle } from "../services/auth";
 
 
 export function Login() {
   const [error, setError] = useState("");
+  const [showError, setShowError] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  function displayError(message: string) {
+    if (message === "") return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+
+    setError(message);
+    setShowError(true);
+
+    timerRef.current = setTimeout(() => {
+      setShowError(false);
+    }, 3000);
+  }
 
   async function handleLogin(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -12,22 +32,24 @@ export function Login() {
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email")?.toString() ?? "";
     const password = formData.get("password")?.toString() ?? "";
-    const rememberMe = formData.get("rememberMe")?.toString() ?? "";
+    const rememberMe = Boolean(formData.get("rememberMe")?.toString());
 
     console.log(email, password, rememberMe);
 
     const { error } = await login(email, password);
-    setError(error?.message ?? "");
+    displayError(error?.message ?? "");
   }
 
   async function handleGoogleLogin() {
     const { error } = await loginWithGoogle();
-    setError(error?.message ?? "");
+    displayError(error?.message ?? "");
   }
   
   return (
-    <div className="game h-screen">
-      {error !== "" && <div>{error}</div>}
+    <div className="relative game h-screen flex flex-col">
+      <p className={`bg-red-300/50 py-2 px-4 rounded-md border-2 border-red-600/50 font-bold absolute top-0 mt-4 ${
+        showError ? "opacity-100" : "opacity-0 transition-opacity duration-1000"
+      }`}>{error}</p>
       <div className="
         flex flex-col
         w-[90vw] max-w-lg
@@ -45,8 +67,8 @@ export function Login() {
           <input
             className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80 bg-black/20"
             type="text"
-            name="username"
-            placeholder="Username"
+            name="email"
+            placeholder="Email"
             required
           />
 
@@ -64,7 +86,7 @@ export function Login() {
 
           <div className="flex flex-wrap justify-between items-center gap-4 text-sm md:text-base bg-black/20 p-2 rounded-xl">
             <label className="flex items-center gap-2 text-gray-100 text-lg">
-              <input type="checkbox" />
+              <input type="checkbox" name="rememberMe"/>
               Remember me
             </label>
 
