@@ -1,5 +1,6 @@
 import express from "express";
-import { profileRouter } from "./routes/profile.js";
+import cors from "cors";
+import profileRouter from "./routes/profile.js";
 
 
 const app = express();

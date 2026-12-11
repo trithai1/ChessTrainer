@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { authenticate } from "../middleware/auth";
-import { getProfile, createProfile } from "../controllers/profile";
+import { authenticate } from "../middleware/auth.js";
+import { getProfile, createProfile } from "../controllers/profile.js";
 
 
 const router = Router();
