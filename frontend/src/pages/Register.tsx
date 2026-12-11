@@ -41,6 +41,7 @@ export function Register() {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
+    const username = formData.get("username")?.toString() ?? "";
     const email = formData.get("email")?.toString() ?? "";
     const password = formData.get("password")?.toString() ?? "";
     const repeatPassword = formData.get("repeatPassword")?.toString() ?? "";
@@ -50,8 +51,7 @@ export function Register() {
       return;
     }
 
-    // const { error } = await register(email, password);
-    const { error } = { error: null };
+    const { error } = await register(email, password);
     if (error) displayMessage(error.message, "error");
     else navigate("/register-confirmation");
   }
@@ -75,6 +75,14 @@ export function Register() {
         </p>
 
         <form onSubmit={handleRegister} className="flex flex-col gap-4 md:gap-6">
+          <input
+            className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80 bg-black/20"
+            type="text"
+            name="username"
+            placeholder="Username"
+            required
+          />
+
           <input
             className="w-full min-w-0 border border-white/60 px-4 md:px-6 py-3 md:py-4 rounded-full text-base md:text-lg placeholder:text-white/80 bg-black/20"
             type="text"

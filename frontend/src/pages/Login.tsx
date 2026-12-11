@@ -1,12 +1,14 @@
 import { useRef, useState, useEffect } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { login, loginWithGoogle } from "../services/auth";
+import googleLogo from "../assets/img/google_icon.png";
 
 
 export function Login() {
   const [error, setError] = useState("");
   const [showError, setShowError] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     return () => {
@@ -37,7 +39,8 @@ export function Login() {
     console.log(email, password, rememberMe);
 
     const { error } = await login(email, password);
-    displayError(error?.message ?? "");
+    if (error) displayError(error.message);
+    else navigate("/");
   }
 
   async function handleGoogleLogin() {
@@ -98,9 +101,9 @@ export function Login() {
 
         <NavLink className="text-center bg-black/20 p-2 rounded-xl text-gray-100 text-base md:text-lg" to="/register">Register an account</NavLink>
 
-        <button type="button" onClick={handleGoogleLogin} className="py-3 md:py-4 text-base md:text-lg text-gray-100 bg-black/20 p-2 rounded-xl font-bold text-outline-[.5px]">
-          <img src="/google_icon.png" alt="" className="size-5 object-contain" />
-          Signin with Google
+        <button type="button" onClick={handleGoogleLogin} className="py-3 md:py-4 text-base md:text-lg text-gray-100/95 bg-black/20 p-2 rounded-xl flex justify-center items-center gap-4">
+          <img src={googleLogo} alt="" className="size-10 object-contain" />
+          <p className="leading-none">Signin with Google</p>
         </button>
       </div>
     </div>

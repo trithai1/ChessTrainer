@@ -1,6 +1,7 @@
 import { AboutSection } from "../components/AboutSection";
 import { CreditSection } from "../components/CreditSection";
 import { ContactsSection } from "../components/ContactsSection";
+import yellingWomenVsCat from "../assets/img/yelling_women_versus_chess_cat.png";
 
 
 export function About() {
@@ -10,7 +11,7 @@ export function About() {
         <AboutSection />
         
         <div className="cat-img">
-          <img src="src/assets/img/yelling_women_versus_chess_cat.png" alt="cat-photo" />
+          <img src={yellingWomenVsCat} alt="cat-photo" />
         </div>
 
         <CreditSection />

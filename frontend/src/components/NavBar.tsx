@@ -1,8 +1,17 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { useAuthStore } from "../store/authStore";
+import { logout } from "../services/auth";
 
 
 export function NavBar() {
   const navLinkStyle = "text-gray-300 p-3 font-bold transition-colors duration-300 ease-in hover:text-black";
+  const { user } = useAuthStore();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   return (
     <nav className="bg-blue-900/80 backdrop-blur-md flex items-center sticky box-border px-7 py-4 m-0 rounded-b-md">
@@ -13,7 +22,12 @@ export function NavBar() {
           <NavLink className={navLinkStyle} to="/about">About</NavLink>
         </div>
         <div>
-          <NavLink className={navLinkStyle} to="/login">Login</NavLink>
+          { user && <div className="flex gap-3">
+            <p className="text-blue-200 font-bold">Foo</p>
+            <button className="text-gray-300 font-bold transition-colors duration-300 ease-in hover:text-red-400" type="button" onClick={handleLogout}>Logout</button>
+          </div> }
+          
+          { !user && <NavLink className={navLinkStyle} to="/login">Login</NavLink> }
         </div>
       </div>
     </nav>
