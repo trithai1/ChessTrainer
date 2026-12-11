@@ -19,6 +19,6 @@ app.get("/", (req, res) => {
   res.status(200).send("Health Check, coming from server");
 });
 
-app.get("/api/profiles", profileRouter);
+app.use("/api/profiles", profileRouter);
 
 app.listen(process.env.PORT, () => console.log(`Server starting up on port ${process.env.PORT}`));

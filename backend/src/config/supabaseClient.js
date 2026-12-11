@@ -11,7 +11,7 @@ export const adminClient = createClient(
 // User-scoped client - respects RLS
 export function createUserClient(token) {
   return createClient(
-    url, process.env.SUPABASE_PUBLISHABLE_KEY,
+    url, process.env.SUPABASE_KEY,
     {
       global: { headers: { Authorization: `Bearer ${token}`}},
       auth: { persistSession: false, autoRefreshToken: false },

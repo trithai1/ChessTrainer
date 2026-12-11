@@ -16,7 +16,7 @@ export async function getProfile(req, res) {
 export async function createProfile(req, res) {
   const { username } = req.body;
 
-  if (typeof username !== "string" || !/^[a-zA-Z0-9_](2,32)$/.test(username)) {
+  if (typeof username !== "string" || username.length < 2 || username.length > 32) {
     return res.status(400).json({ error: "Invalid username" });
   }
 
