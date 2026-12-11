@@ -4,7 +4,7 @@ import { createProfile } from "../services/profile";
 import { useAuthStore } from "../store/authStore";
 
 
-export function Register() {
+export function SetupProfile() {
   const [message, setMessage] = useState("");
   const [showMessage, setShowMessage] = useState(false);
   const [msgType, setMsgType] = useState("info");
@@ -45,13 +45,19 @@ export function Register() {
     const formData = new FormData(event.currentTarget);
     const username = formData.get("username")?.toString() ?? "";
 
+    if (username.length < 2 || username.length > 32) {
+      displayMessage("Invalid username: keep length between 2 and 32", "error");
+      return;
+    }
+
     try {
       const profile = await createProfile(username);
+      console.log(profile);
       setProfile(profile);
-    } catch {
-      displayMessage("Unable to create profile", "error");
+      navigate("/");
+    } catch (error) {
+      displayMessage(String(error), "error");
     }
-    navigate("/");
   }
   
   return (

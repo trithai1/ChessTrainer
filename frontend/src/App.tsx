@@ -9,19 +9,29 @@ import { Register } from './pages/Register';
 import { RegisterConfirmation } from './pages/RegisterConfirmation';
 import { ResetPassword } from './pages/ResetPassword';
 import { UpdatePassword } from './pages/UpdatePassword';
+import ProtectedRoute from './components/ProtectedRoute';
+import { SetupProfile } from './pages/SetupProfile';
 
 function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
+        {/* Public routes */}
         <Route path="/" element={<Home />} />
-        <Route path="/challenge" element={<Challenge />} />
         <Route path="/about" element={<About />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/register-confirmation" element={<RegisterConfirmation />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/update-password" element={<UpdatePassword />} />
+
+        {/* Profile Setup */}
+        <Route path="/setup-profile" element={<SetupProfile />} />
+
+        {/* Protected routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/challenge" element={<Challenge />} />
+        </Route>
       </Route>
     </Routes>
   )
