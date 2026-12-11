@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { register } from "../services/auth";
 
 
@@ -14,6 +15,8 @@ export function Register() {
     warning: "bg-orange-300/50 border-2 border-orange-600/50",
     info: "bg-gray-300/50 border-2 border-gray-600/50",
   };
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     return () => {
@@ -42,10 +45,15 @@ export function Register() {
     const password = formData.get("password")?.toString() ?? "";
     const repeatPassword = formData.get("repeatPassword")?.toString() ?? "";
 
-    console.log(email, password, repeatPassword);
+    if (password !== repeatPassword) {
+      displayMessage("Both passwords needs to match!", "error");
+      return;
+    }
 
-    const { error } = await register(email, password);
-    displayMessage(error?.message ?? "", "error");
+    // const { error } = await register(email, password);
+    const { error } = { error: null };
+    if (error) displayMessage(error.message, "error");
+    else navigate("/register-confirmation");
   }
   
   return (

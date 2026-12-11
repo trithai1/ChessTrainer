@@ -6,6 +6,7 @@ import { Challenge } from './pages/Challenge';
 import { About } from './pages/About';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { RegisterConfirmation } from './pages/RegisterConfirmation';
 import { ResetPassword } from './pages/ResetPassword';
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register-confirmation" element={<RegisterConfirmation />} />
         <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
     </Routes>
