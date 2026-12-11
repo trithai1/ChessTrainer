@@ -84,17 +84,19 @@ export function Login() {
             Login
           </button>
 
-          <div className="flex flex-wrap justify-between items-center gap-4 text-sm md:text-base bg-black/20 p-2 rounded-xl">
-            <label className="flex items-center gap-2 text-gray-100 text-lg">
+          <div className="flex justify-between items-center gap-4 text-sm md:text-lg bg-black/20 p-2 rounded-xl text-gray-100">
+            <label className="flex items-center gap-2">
               <input type="checkbox" name="rememberMe"/>
               Remember me
             </label>
 
-            <NavLink className="text-gray-100 text-lg" to="/reset-password">
+            <NavLink to="/reset-password">
               Reset password
             </NavLink>
           </div>
         </form>
+
+        <NavLink className="text-center bg-black/20 p-2 rounded-xl text-gray-100 text-base md:text-lg" to="/register">Register an account</NavLink>
 
         <button type="button" onClick={handleGoogleLogin} className="py-3 md:py-4 text-base md:text-lg text-gray-100 bg-black/20 p-2 rounded-xl font-bold text-outline-[.5px]">
           Continue with Google
