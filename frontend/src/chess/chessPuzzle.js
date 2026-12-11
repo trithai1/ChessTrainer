@@ -5,7 +5,7 @@ export default class ChessPuzzle {
   }
 
   async load() {
-    const response = await fetch("assets/data/sampled_puzzles_25.csv");
+    const response = await fetch("src/assets/data/sampled_puzzles_25.csv");
     if (!response.ok) throw new Error(`Failed to load puzzles: ${response.status}`);
     const text = await response.text();
 

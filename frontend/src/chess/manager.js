@@ -8,15 +8,15 @@ import Chess from "../Logicore/chess.js";
 const clamp = (min, num, max) => Math.min(Math.max(num, min), max);
 
 const audio = {
-  move: new Audio("assets/audio/move.mp3"),
-  capture: new Audio("assets/audio/capture.mp3"),
-  castle: new Audio("assets/audio/castle.mp3"),
-  promotion: new Audio("assets/audio/promotion.mp3"),
-  check: new Audio("assets/audio/check.mp3"),
-  mmmHeavy: new Audio("assets/audio/heavy_male_mmm.mp3"),
-  mmmLow: new Audio("assets/audio/male_mmmm_low.mp3"),
-  mmmHigh: new Audio("assets/audio/male_mmmm_high.mp3"),
-  meow: new Audio("assets/audio/cat_meow.mp3"),
+  move: new Audio("src/assets/audio/move.mp3"),
+  capture: new Audio("src/assets/audio/capture.mp3"),
+  castle: new Audio("src/assets/audio/castle.mp3"),
+  promotion: new Audio("src/assets/audio/promotion.mp3"),
+  check: new Audio("src/assets/audio/check.mp3"),
+  mmmHeavy: new Audio("src/assets/audio/heavy_male_mmm.mp3"),
+  mmmLow: new Audio("src/assets/audio/male_mmmm_low.mp3"),
+  mmmHigh: new Audio("src/assets/audio/male_mmmm_high.mp3"),
+  meow: new Audio("src/assets/audio/cat_meow.mp3"),
 };
 
 // Elements
@@ -87,7 +87,7 @@ async function openPromotionOverlay(move) {
   let row = move.to.row;
   const [color, img] = challenge.chess.activeColor == PIECE_COLOR.WHITE ? ["w", "white_piece_frame.png"] : ["b", "black_piece_frame.png"];
   for (const option of options) {
-    option.style.backgroundImage = `url(assets/img/${img})`;
+    option.style.backgroundImage = `url(src/assets/img/${img})`;
     const promotionPiece = option.querySelector(".promotion-piece");
     promotionPiece.className = color + promotionPiece.className.slice(1);
     option.style.gridRow = row + 1;
@@ -169,7 +169,7 @@ function addHelpers(chess, row, col) {
     } else {
       const captureMark = document.createElement("img");
       captureMark.className = "helper capture-mark";
-      captureMark.src = "assets/img/capture_mark.png";
+      captureMark.src = "src/assets/img/capture_mark.png";
       captureMark.zIndex = spec.PAGE_INDEX.HELPER;
       moveHelper.append(captureMark);
     }

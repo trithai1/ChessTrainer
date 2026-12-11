@@ -99,7 +99,7 @@ export default class ChessPosition {
   }
 
   async load() {
-    const response = await fetch("assets/data/sampled_games_25.pgn");
+    const response = await fetch("src/assets/data/sampled_games_25.pgn");
     if (!response.ok) throw new Error(`Failed to load PGN: ${response.status}`);
     const text = await response.text();
 

@@ -99,7 +99,8 @@ export function Login() {
         <NavLink className="text-center bg-black/20 p-2 rounded-xl text-gray-100 text-base md:text-lg" to="/register">Register an account</NavLink>
 
         <button type="button" onClick={handleGoogleLogin} className="py-3 md:py-4 text-base md:text-lg text-gray-100 bg-black/20 p-2 rounded-xl font-bold text-outline-[.5px]">
-          Continue with Google
+          <img src="/google_icon.png" alt="" className="size-5 object-contain" />
+          Signin with Google
         </button>
       </div>
     </div>

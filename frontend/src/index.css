@@ -29,7 +29,7 @@ body {
     flex-direction: column;
     height: 100dvh;
 
-    background-image: url("/assets/img/swirling_mountain_valley.png");
+    background-image: url("/src/assets/img/swirling_mountain_valley.png");
     background-size: cover;
     background-position: center;
 
@@ -119,31 +119,6 @@ body {
     margin-top: auto;
     font-weight: bold;
     border-radius: 8px;
-}
-
-/* Header */
-
-.nav-header {
-    background-color: rgb(217, 159, 13);
-    display: flex;
-    align-items: center;
-    position: sticky;
-    box-sizing: border-box;
-    padding: 14px 28px;
-    margin: 0;
-    border: 2px solid rgb(0, 3, 65);
-    border-radius: 4px;
-}
-
-nav a {
-    color: var(--white);
-    padding: 10px;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-nav a:hover {
-    color: rgb(57, 22, 1);
 }
 
 /* Side panel */
@@ -278,7 +253,7 @@ button:disabled {
 }
 
 #chess-border {
-    background-image: url("/assets/img/chess/default/outer_board.png");
+    background-image: url("/src/assets/img/chess/default/outer_board.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -297,7 +272,7 @@ button:disabled {
 }
 
 #promotion-q {
-    background-image: url("/assets/img/white_piece_frame.png");
+    background-image: url("/src/assets/img/white_piece_frame.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -309,7 +284,7 @@ button:disabled {
 }
 
 #promotion-n {
-    background-image: url("/assets/img/white_piece_frame.png");
+    background-image: url("/src/assets/img/white_piece_frame.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -321,7 +296,7 @@ button:disabled {
 }
 
 #promotion-r {
-    background-image: url("/assets/img/white_piece_frame.png");
+    background-image: url("/src/assets/img/white_piece_frame.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -333,7 +308,7 @@ button:disabled {
 }
 
 #promotion-b {
-    background-image: url("/assets/img/white_piece_frame.png");
+    background-image: url("/src/assets/img/white_piece_frame.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -362,7 +337,7 @@ button:disabled {
 #chess-grid {
     display: grid;
     background-color: black;
-    background-image: url("/assets/img/chess/default/inner_board.png");
+    background-image: url("/src/assets/img/chess/default/inner_board.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -409,84 +384,84 @@ button:disabled {
 }
 
 .wp {
-    background-image: url("/assets/img/chess/default/wp.png");
+    background-image: url("/src/assets/img/chess/default/wp.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .wn {
-    background-image: url("/assets/img/chess/default/wn.png");
+    background-image: url("/src/assets/img/chess/default/wn.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .wb {
-    background-image: url("/assets/img/chess/default/wb.png");
+    background-image: url("/src/assets/img/chess/default/wb.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .wr {
-    background-image: url("/assets/img/chess/default/wr.png");
+    background-image: url("/src/assets/img/chess/default/wr.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .wq {
-    background-image: url("/assets/img/chess/default/wq.png");
+    background-image: url("/src/assets/img/chess/default/wq.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .wk {
-    background-image: url("/assets/img/chess/default/wk.png");
+    background-image: url("/src/assets/img/chess/default/wk.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .bp {
-    background-image: url("/assets/img/chess/default/bp.png");
+    background-image: url("/src/assets/img/chess/default/bp.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .bn {
-    background-image: url("/assets/img/chess/default/bn.png");
+    background-image: url("/src/assets/img/chess/default/bn.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .bb {
-    background-image: url("/assets/img/chess/default/bb.png");
+    background-image: url("/src/assets/img/chess/default/bb.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .br {
-    background-image: url("/assets/img/chess/default/br.png");
+    background-image: url("/src/assets/img/chess/default/br.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .bq {
-    background-image: url("/assets/img/chess/default/bq.png");
+    background-image: url("/src/assets/img/chess/default/bq.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
 }
 
 .bk {
-    background-image: url("/assets/img/chess/default/bk.png");
+    background-image: url("/src/assets/img/chess/default/bk.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
