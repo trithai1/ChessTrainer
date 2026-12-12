@@ -11,8 +11,17 @@ import { ResetPassword } from './pages/ResetPassword';
 import { UpdatePassword } from './pages/UpdatePassword';
 import ProtectedRoute from './components/ProtectedRoute';
 import { SetupProfile } from './pages/SetupProfile';
+import { useEffect } from 'react';
+import { useAuthStore } from './store/authStore';
 
 function App() {
+  const userId = useAuthStore(state => state.user?.id);
+  const { fetchProfile } = useAuthStore();
+  
+  useEffect(() => {
+    if (userId) fetchProfile();
+  }, [userId, fetchProfile]);
+  
   return (
     <Routes>
       <Route element={<AppLayout />}>

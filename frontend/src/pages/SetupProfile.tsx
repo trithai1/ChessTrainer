@@ -52,7 +52,6 @@ export function SetupProfile() {
 
     try {
       const profile = await createProfile(username);
-      console.log(profile);
       setProfile(profile);
       navigate("/");
     } catch (error) {

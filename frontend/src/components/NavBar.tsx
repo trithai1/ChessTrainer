@@ -5,7 +5,7 @@ import { logout } from "../services/auth";
 
 export function NavBar() {
   const navLinkStyle = "text-gray-300 p-3 font-bold transition-colors duration-300 ease-in hover:text-black";
-  const { user, profile } = useAuthStore();
+  const { user, profile, profileLoading } = useAuthStore();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -23,7 +23,7 @@ export function NavBar() {
         </div>
         <div>
           { user && <div className="flex gap-3">
-            { profile ? <p className="text-blue-200 font-bold">{profile.username}</p> : <NavLink className="text-blue-200 font-bold" to="/setup-profile">(Setup Profile)</NavLink> }
+            { !profileLoading && (profile ? <p className="text-blue-200 font-bold">{profile.username}</p> : <NavLink className="text-blue-200 font-bold" to="/setup-profile">(Setup Profile)</NavLink>) }
             <button className="text-gray-300 font-bold transition-colors duration-300 ease-in hover:text-red-400" type="button" onClick={handleLogout}>Logout</button>
           </div> }
           
