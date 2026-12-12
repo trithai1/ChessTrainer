@@ -37,5 +37,5 @@ export async function createProfile(req, res) {
 
     if (error) return res.sendStatus(500);
 
-    res.status(201).json(data);
+    return res.status(201).json(data);
 }
