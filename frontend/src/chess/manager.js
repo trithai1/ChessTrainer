@@ -450,14 +450,10 @@ function initializeSidePanel(challengeSession) {
   }
 }
 
-async function setupChallenge(challengeSession = null) {
+async function setupChallenge(challengeSession = null) {  
   if (challenge.challenge === undefined || challenge.solved === true) {
     challengeSession = await challenge.nextChallenge(challengeSession);
     localStorage.setItem("challengeSession", JSON.stringify(challengeSession));
-
-    removeChessPieces();
-    removeHelpers();
-    svg_utils.removeAllSVG();
   }
   
   let chess, firstMove;
@@ -471,6 +467,10 @@ async function setupChallenge(challengeSession = null) {
     firstMove = challenge.challenge.position.moves.at(-1).move;
   }
 
+  removeChessPieces();
+  removeHelpers();
+  svg_utils.removeAllSVG();
+  
   fenToChessboard(chess.getFen());
   performPieceMove(chess, firstMove);
 

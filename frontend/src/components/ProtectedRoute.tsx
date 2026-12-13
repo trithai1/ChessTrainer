@@ -13,7 +13,7 @@ export default function ProtectedRoute() {
 
   if (profileError) return <p>Unable to load profile.</p>;
 
-  if (!profile) return <Navigate to="/setup-profile" replace />
+  if (!profile && !profileLoading) return <Navigate to="/setup-profile" replace />
 
   return <Outlet />
 }

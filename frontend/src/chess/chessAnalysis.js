@@ -1,3 +1,6 @@
+import { apiFetch } from "../lib/api.ts";
+
+
 export default class ChessAnalysis {
   constructor() { }
 
@@ -8,12 +11,12 @@ export default class ChessAnalysis {
     }
 
     try {
-      const response = apiFetch("/api/analysis", {
+      const response = await apiFetch("/api/analysis", {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fen, input }),
       });
 
-      return await response.json();
+      return response.json();
     } catch (err) {
       console.error(err);
       return null;

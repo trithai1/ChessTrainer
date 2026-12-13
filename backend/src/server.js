@@ -12,11 +12,6 @@ app.use(cors({
   origin: [process.env.CLIENT_URL, "https://chess-api.com/v1"],
 }));
 
-app.use((req, res, next) => {
-  console.log("Request coming in!");
-  next();
-});
-
 app.get("/", (req, res) => {
   res.status(200).send("Health Check, coming from server");
 });

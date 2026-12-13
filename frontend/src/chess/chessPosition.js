@@ -163,7 +163,7 @@ export default class ChessPosition {
     const position = structuredClone(this.games[index]);
     const moveIndex = this.getRandomMoveIndex(position);
     position.moves = position.moves.slice(0, moveIndex);
-    return { position, index, moveIndex };
+    return { index, moveIndex };
   }
 
   async evaluateMove(chessAnalysis, chess, move) {

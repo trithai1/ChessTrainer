@@ -23,7 +23,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
   loading: true,
 
   profile: null,
-  profileLoading: false,
+  profileLoading: true,
   profileError: false,
   
   setProfile: (profile) => set({ profile, profileLoading: false, profileError: false }),

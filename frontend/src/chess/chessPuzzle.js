@@ -66,9 +66,8 @@ export default class ChessPuzzle {
 
     if (minIndex === maxIndex) return null;
 
-    // const index = minIndex + Math.floor(Math.random() * (maxIndex - minIndex));
-    const index = 109;
-    return { puzzle: this.puzzles[index], index };
+    const index = minIndex + Math.floor(Math.random() * (maxIndex - minIndex));
+    return index;
   }
 
   evaluateMove(puzzle, moveIndex, moveUCI) {

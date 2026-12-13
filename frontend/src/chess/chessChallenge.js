@@ -58,73 +58,96 @@ export default class ChessChallenge {
     return 1;
   }
 
+  setupPuzzle(index) {
+    const puzzle = this.chessPuzzle.getPuzzle(index);
+
+    const challengeSession = {
+      type: ChessChallenge.PUZZLE,
+      index: index,
+      pass: this.pass,
+    };
+
+    this.challenge = {
+      type: ChessChallenge.PUZZLE,
+      puzzle,
+      rating: puzzle.rating,
+      moveIndex: 1,
+    };
+
+    this.chess = new Chess(this.challenge.puzzle.fen);
+    this.chess.makeMove(this.challenge.puzzle.moves[0]);
+    
+    return challengeSession;
+  }
+
+  async setupPosition(index, moveIndex, maxMoves) {
+    const position = this.chessPosition.getPosition(index, moveIndex);
+
+    const challengeSession = {
+      type: ChessChallenge.POSITION,
+      index: index,
+      moveIndex: moveIndex,
+      maxMoves: this.getRandomNumber5(),
+      pass: this.pass,
+    };
+
+    this.challenge = {
+      type: ChessChallenge.POSITION,
+      position,
+      rating: Math.floor((position.blackElo + position.whiteElo) / 2),
+      maxMoves,
+      moveCount: 0,
+      currentScore: undefined,
+      bestMove: undefined,
+      mate: undefined,
+      ratingChanges: [],
+    };
+
+    this.chess = new Chess();
+    this.challenge.position.moves.forEach(entry => this.chess.makeMove(entry.move));
+
+    const analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
+    this.challenge.currentScore = analysis.eval;
+    this.challenge.bestMove = analysis.move;
+    this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
+    
+    return challengeSession;
+  }
+
   async nextChallenge(challengeSession = null) {
+    challengeSession = {
+      "type": "puzzle",
+      "index": 109,
+      "pass": true
+    }
+
     this.solved = null;
     this.pass = challengeSession ? challengeSession.pass : null;
 
-    let isPuzzle;
-    if (challengeSession) {
-      isPuzzle = challengeSession.type === ChessChallenge.PUZZLE;
-    } else {
+    let isPuzzle = challengeSession ? challengeSession.type === ChessChallenge.PUZZLE : undefined;
+    if (isPuzzle === undefined) {
       const [newPool, value] = ChessChallenge.randomPoolNumber(this.pool, 6);
       this.pool = newPool;
-      // isPuzzle = value % 2 === 0;
-      isPuzzle = false;
+      isPuzzle = value % 2 === 0;
     }
 
+    let newChallengeSession;
     if (isPuzzle) {
-      const { puzzle, index } = challengeSession ?
-        { puzzle: this.chessPuzzle.getPuzzle(challengeSession.index), index: challengeSession.index } :
-        this.chessPuzzle.getRandomPuzzle(this.puzzleRating);
-
-      challengeSession = {
-        type: ChessChallenge.PUZZLE,
-        index: index,
-        pass: this.pass,
-      };
-
-      this.challenge = {
-        type: ChessChallenge.PUZZLE,
-        puzzle,
-        rating: undefined,
-        moveIndex: 1,
-      };
-      this.challenge.rating = this.challenge.puzzle.rating;
-      this.chess = new Chess(this.challenge.puzzle.fen);
-      this.chess.makeMove(this.challenge.puzzle.moves[0]);
+      const index = challengeSession ? challengeSession.index : this.chessPuzzle.getRandomPuzzle(this.puzzleRating);
+      newChallengeSession = this.setupPuzzle(index);
+    
     } else {
-      const { position, index, moveIndex } = challengeSession ?
-        { position: this.chessPosition.getPosition(challengeSession.index, challengeSession.moveIndex), index: challengeSession.index, moveIndex: challengeSession.moveIndex } :
+      const { index, moveIndex } = challengeSession ?
+        { index: challengeSession.index, moveIndex: challengeSession.moveIndex } :
         this.chessPosition.getRandomPosition(this.positionRating);
+      
+      const maxMoves = challengeSession ? challengeSession.maxMoves : this.getRandomNumber5();
 
-      challengeSession = {
-        type: ChessChallenge.POSITION,
-        index: index,
-        moveIndex: moveIndex,
-        pass: this.pass,
-      };
-
-      this.challenge = {
-        type: ChessChallenge.POSITION,
-        position,
-        rating: undefined,
-        maxMoves: this.getRandomNumber5(),
-        moveCount: 0,
-        currentScore: undefined,
-        bestMove: undefined,
-        mate: undefined,
-        ratingChanges: [],
-      };
-      this.challenge.rating = Math.floor((this.challenge.position.blackElo + this.challenge.position.whiteElo) / 2);
-      this.chess = new Chess();
-      this.challenge.position.moves.forEach(entry => this.chess.makeMove(entry.move));
-
-      const analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
-      this.challenge.currentScore = analysis.eval;
-      this.challenge.bestMove = analysis.move;
-      this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
+      newChallengeSession = this.setupPosition(index, moveIndex, maxMoves);
     }
-    return challengeSession;
+
+    console.log(newChallengeSession);
+    return newChallengeSession;
   }
 
   getEvalRange(score, mate) {
@@ -209,8 +232,7 @@ export default class ChessChallenge {
     return ratingChange
   }
 
-  async submitMove(move) {
-    if (this.solved) return null;
+  submitPuzzleMove(move) {
     let result = {
       correct: false,
       solved: null,
@@ -220,78 +242,103 @@ export default class ChessChallenge {
       ratingChange: null,
     };
 
-    // Puzzle Challenge
-    if (this.challenge.type === ChessChallenge.PUZZLE) {
-      const moveUCI = this.chess.parseToUCINotation(move);
-      result.correct = this.chessPuzzle.evaluateMove(this.challenge.puzzle, this.challenge.moveIndex, moveUCI);
-      if (result.correct) {
-        result.curMoveResult = this.chess.makeMove(move);
+    const moveUCI = this.chess.parseToUCINotation(move);
+    result.correct = this.chessPuzzle.evaluateMove(this.challenge.puzzle, this.challenge.moveIndex, moveUCI);
+    if (result.correct) {
+      result.curMoveResult = this.chess.makeMove(move);
+      this.challenge.moveIndex++;
+      if (this.challenge.moveIndex < this.challenge.puzzle.moves.length) {
+        const nextMove = this.chess.parseChessMove(this.challenge.puzzle.moves[this.challenge.moveIndex]);
+        result.nextMoveResult = this.chess.makeMove(nextMove);
         this.challenge.moveIndex++;
-        if (this.challenge.moveIndex < this.challenge.puzzle.moves.length) {
-          const nextMove = this.chess.parseChessMove(this.challenge.puzzle.moves[this.challenge.moveIndex]);
-          result.nextMoveResult = this.chess.makeMove(nextMove);
-          this.challenge.moveIndex++;
-        } else {
-          result.solved = this.solved = true;
-          if (this.pass === null) {
-            result.pass = this.pass = true;
-            result.ratingChange = this.getRatingChange(this.puzzleRating, this.challenge.rating, this.pass);
-            this.puzzleRating = Math.min(3400, this.puzzleRating + result.ratingChange);
-          }
-        }
       } else {
-        result.solved = this.solved = false;
+        result.solved = this.solved = true;
         if (this.pass === null) {
-          result.pass = this.pass = false;
+          result.pass = this.pass = true;
           result.ratingChange = this.getRatingChange(this.puzzleRating, this.challenge.rating, this.pass);
-          this.puzzleRating = Math.max(0, this.puzzleRating + result.ratingChange);
+          this.puzzleRating = Math.min(3400, this.puzzleRating + result.ratingChange);
         }
       }
-
-      // Position Challenge
-    } else if (this.challenge.type === ChessChallenge.POSITION) {
-      const isBest = this.chess.sameMove(move, this.challenge.bestMove);
-      const analysis = isBest ?
-        { eval: this.challenge.currentScore, mate: this.challenge.mate, move: this.challenge.bestMove } :
-        await this.chessPosition.evaluateMove(this.chessAnalysis, this.chess, move);
-      const moveScore = analysis.eval;
-      const moveMate = analysis.mate ? Number(analysis.mate) : null;
-      const compare = this.compareEvals(this.challenge.currentScore, this.challenge.mate, moveScore, moveMate);
-      result.correct = Math.abs(compare.categoryDiff) < 2;
-      result.classification = compare.classification;
-
-      if (result.correct) {
-        let ratingChange = this.getRatingChange(this.positionRating, this.challenge.rating, true, compare.normalizeDiff);
-        this.challenge.ratingChanges.push(ratingChange);
-
-        result.curMoveResult = this.chess.makeMove(move);
-        this.challenge.moveCount++;
-        if (this.challenge.moveCount < this.challenge.maxMoves && result.curMoveResult.gameStatus === GAME_STATUS.INPROGRESS) {
-          let analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
-          result.nextMoveResult = this.chess.makeMove(analysis.move);
-
-          analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
-          this.challenge.currentScore = analysis.eval;
-          this.challenge.bestMove = analysis.move;
-          this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
-        } else {
-          result.solved = this.solved = true;
-          if (this.pass === null) {
-            result.pass = this.pass = true;
-            const sum = this.challenge.ratingChanges.reduce((acc, value) => acc + value, 0);
-            result.ratingChange = Math.round(sum / this.challenge.ratingChanges.length);
-            this.positionRating = Math.min(3600, this.positionRating + result.ratingChange);
-          }
-        }
-      } else {
-        result.solved = this.solved = false;
-        if (this.pass === null) {
-          result.pass = this.pass = false;
-          result.ratingChange = this.getRatingChange(this.positionRating, this.challenge.rating, this.pass);
-          this.positionRating = Math.max(0, this.positionRating + result.ratingChange);
-        }
+    
+    } else {
+      result.solved = this.solved = false;
+      if (this.pass === null) {
+        result.pass = this.pass = false;
+        result.ratingChange = this.getRatingChange(this.puzzleRating, this.challenge.rating, this.pass);
+        this.puzzleRating = Math.max(0, this.puzzleRating + result.ratingChange);
       }
     }
+    
+    return result;
+  }
+
+  async submitPositionMove(move) {
+    let result = {
+      correct: false,
+      solved: null,
+      pass: this.pass,
+      curMoveResult: null,
+      nextMoveResult: null,
+      ratingChange: null,
+    };
+
+    const isBest = this.chess.sameMove(move, this.challenge.bestMove);
+    const analysis = isBest ?
+      { eval: this.challenge.currentScore, mate: this.challenge.mate, move: this.challenge.bestMove } :
+      await this.chessPosition.evaluateMove(this.chessAnalysis, this.chess, move);
+    const moveScore = analysis.eval;
+    const moveMate = analysis.mate ? Number(analysis.mate) : null;
+    const compare = this.compareEvals(this.challenge.currentScore, this.challenge.mate, moveScore, moveMate);
+    result.correct = Math.abs(compare.categoryDiff) < 2;
+    result.classification = compare.classification;
+
+    if (result.correct) {
+      let ratingChange = this.getRatingChange(this.positionRating, this.challenge.rating, true, compare.normalizeDiff);
+      this.challenge.ratingChanges.push(ratingChange);
+
+      result.curMoveResult = this.chess.makeMove(move);
+      this.challenge.moveCount++;
+      if (this.challenge.moveCount < this.challenge.maxMoves && result.curMoveResult.gameStatus === GAME_STATUS.INPROGRESS) {
+        let analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
+        result.nextMoveResult = this.chess.makeMove(analysis.move);
+
+        analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
+        this.challenge.currentScore = analysis.eval;
+        this.challenge.bestMove = analysis.move;
+        this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
+      } else {
+        result.solved = this.solved = true;
+        if (this.pass === null) {
+          result.pass = this.pass = true;
+          const sum = this.challenge.ratingChanges.reduce((acc, value) => acc + value, 0);
+          result.ratingChange = Math.round(sum / this.challenge.ratingChanges.length);
+          this.positionRating = Math.min(3600, this.positionRating + result.ratingChange);
+        }
+      }
+    
+    } else {
+      result.solved = this.solved = false;
+      if (this.pass === null) {
+        result.pass = this.pass = false;
+        result.ratingChange = this.getRatingChange(this.positionRating, this.challenge.rating, this.pass);
+        this.positionRating = Math.max(0, this.positionRating + result.ratingChange);
+      }
+    }
+
+    return result;
+  }
+
+  async submitMove(move) {
+    if (this.solved) return null;
+
+    let result;
+    if (this.challenge.type === ChessChallenge.PUZZLE) {
+      result = this.submitPuzzleMove(move);
+
+    } else if (this.challenge.type === ChessChallenge.POSITION) {
+      result = this.submitPositionMove(move);
+    }
+
     return result;
   }
 }

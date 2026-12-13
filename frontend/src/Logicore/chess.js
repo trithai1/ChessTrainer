@@ -136,6 +136,8 @@ export default class Chess {
         this.movesSAN = state.movesSAN || [];
 
         this.checkState = this._getCheckState();
+        
+        this.gameStatus = GAME_STATUS.INPROGRESS;
         this.gameStatus = this._getGameStatus();
     }
 
