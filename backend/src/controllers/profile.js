@@ -6,9 +6,8 @@ export async function getProfile(req, res) {
     .from("profiles")
     .select("*")
     .eq("id", req.user.id)
-    .maybeSingle();
-  
-  if (error) return res.sendStatus(500);
+    .maybeSingle()
+    .throwOnError();
 
   res.json(data);
 }
@@ -35,7 +34,7 @@ export async function createProfile(req, res) {
       });
     }
 
-    if (error) return res.sendStatus(500);
+    if (error) throw error;
 
     return res.status(201).json(data);
 }

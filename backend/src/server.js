@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import profileRouter from "./routes/profile.js";
 import analysisRouter from "./routes/analysis.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 
 const app = express();
@@ -23,5 +24,7 @@ app.get("/", (req, res) => {
 app.use("/api/profiles", profileRouter);
 
 app.use("/api/analysis", analysisRouter);
+
+app.use(errorHandler);
 
 app.listen(process.env.PORT, () => console.log(`Server starting up on port ${process.env.PORT}`));
