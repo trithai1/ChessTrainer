@@ -17,6 +17,7 @@ export default class ChessAnalysis {
       });
 
       return response.json();
+    
     } catch (err) {
       console.error(err);
       return null;

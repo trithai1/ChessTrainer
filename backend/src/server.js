@@ -20,6 +20,10 @@ app.use("/api/profiles", profileRouter);
 
 app.use("/api/analysis", analysisRouter);
 
+app.use("/api/puzzles", puzzleRouter);
+
+app.use("/api/games", gameRouter);
+
 app.use(errorHandler);
 
 app.listen(process.env.PORT, () => console.log(`Server starting up on port ${process.env.PORT}`));
