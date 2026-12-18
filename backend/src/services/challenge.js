@@ -1,332 +1,185 @@
-import Chess from "../../../Logicore/chess.js";
-import ChessPuzzle from "./chessPuzzle.js";
-import ChessPosition from "./chessPosition.js";
-import { requestAnalysis } from "./chessAnalysis.js";
-import { GAME_STATUS, PIECE_COLOR } from "../../../Logicore/chess_constants.js";
+export async function getRandomPuzzleChallenge(rating, range = 100) {
+  const minRating = rating - range;
+  const maxRating = rating + range;
 
+  const { count } = await adminClient
+    .from("puzzles")
+    .select("id", { count: "exact", head: true })
+    .gte("rating", minRating)
+    .lte("rating", maxRating)
+    .throwOnError();
+  
+  if (!count) return null;
 
-export default class ChessChallenge {
-  // Type
-  static PUZZLE = "puzzle";
-  static POSITION = "position";
+  const offset = Math.floor(Math.random() * count);
 
-  constructor() {
-    this.chess;
-    this.pool = [];
-    this.chessPuzzle = new ChessPuzzle();
-    this.chessPosition = new ChessPosition();
-    this.puzzleRating = 1000;
-    this.positionRating = 1000;
-    this.challenge;
-    this.solved = null;
-    this.pass = null;
-  }
+  const { data: puzzle } = await adminClient
+    .from("puzzles")
+    .select("id")
+    .gte("rating", minRating)
+    .lte("rating", maxRating)
+    .order("rating")
+    .order("id")
+    .range(offset, offset)
+    .single()
+    .throwOnError();
+  
+  const challenge = await getOrCreatePuzzleChallenge(puzzle.id);
+  return challenge;
+}
 
-  static randomPoolNumber(pool, n) {
-    if (pool.length === 0) {
-      pool = Array.from({ length: n }, (_, i) => i);
+export async function getRandomPositionChallenge(rating, range = 100) {
+  const minRating = rating - range;
+  const maxRating = rating + range;
+  
+  const { count } = await adminClient
+    .from("games")
+    .select("id", { count: "exact", head: true })
+    .gte("average_elo", minRating)
+    .lte("average_elo", maxRating)
+    .throwOnError();
+  
+  if (!count) return null;
+
+  const offset = Math.floor(Math.random() * count);
+
+  const { data: game } = await adminClient
+    .from("games")
+    .select("id pgn")
+    .gte("average_elo", minRating)
+    .lte("average_elo", maxRating)
+    .order("average_elo")
+    .order("id")
+    .range(offset, offset)
+    .single()
+    .throwOnError();
+  
+  const moves = parseGamePng(game.pgn);
+  const gamePly = getRandomGamePly(moves);
+
+  const challenge = await getOrCreatePositionChallenge(game.id, gamePly);
+  return challenge;
+}
+
+async function getOrCreatePuzzleChallenge(puzzleId) {
+  const { data: existingChallenge } = await adminClient
+    .from("challenges")
+    .select()
+    .eq("puzzle_id", puzzleId)
+    .maybeSingle()
+    .throwOnError();
+  
+  if (existingChallenge) return existingChallenge;
+
+  const { data: challenge, error } = await adminClient
+    .from("challenges")
+    .insert({ puzzle_id: puzzleId })
+    .select()
+    .single();
+  
+  if (error?.code === "23505") return getOrCreatePuzzleChallenge(puzzleId);
+
+  if (error) throw error;
+
+  return challenge;
+}
+
+export function parseGamePng(gamePng) {
+  // tokenize the moves, including both colors into a list: [ "1.", "e4", "{ [%clk 0:01:00] }", "1...", "e6", ...]
+  const tokens = gamePng.match(/\d+\.(?:\.\.)?|\{[^}]*\}|[^\s{}]+/g) || [];
+
+  let turn = 0;
+  let color = "white";
+
+  const moves = [];
+  for (const token of tokens) {
+    // token: 1.
+    if (/^\d+\.$/.test(token)) {
+      turn = parseInt(token);
+      color = "white";
+      continue;
     }
 
-    const randIdx = Math.floor(Math.random() * pool.length);
-    const value = pool.splice(randIdx, 1)[0];
-    return [pool, value];
-  }
-
-  getRandomNumber5(minElo = 0, maxElo = 3000) {
-    const t = Math.max(0, Math.min(1, (this.positionRating - minElo) / (maxElo - minElo)));
-
-    // Weights for numbers 1-5
-    const lowElo = [86, 8, 3, 2, 1];
-    const highElo = [28, 40, 28, 2.5, 1.5];
-
-    const weights = lowElo.map((w, i) =>
-      w + (highElo[i] - w) * t
-    );
-
-    let roll = Math.random() * 100;
-
-    for (let i = 0; i < weights.length; i++) {
-      roll -= weights[i];
-      if (roll < 0) return i + 1;
+    // token: 1...
+    if (/^\d+\.\.\.$/.test(token)) {
+      turn = parseInt(token);
+      color = "black";
+      continue;
     }
 
-    return 1;
-  }
+    // parses { [%eval 0.15] [%clk 0:03:00] }
+    if (token.startsWith("{")) {
+      // split and parse to seconds: [%clk 0:03:00]
+      const clock = token.match(/\[%clk\s+(\d+):(\d+):(\d+(?:\.\d+)?)\]/);
 
-  getPuzzle(index) {
-    const puzzle = this.chessPuzzle.getPuzzle(index);
-
-    // const challengeSession = {
-    //   type: ChessChallenge.PUZZLE,
-    //   index: index,
-    //   pass: this.pass,
-    // };
-
-    challenge = {
-      type: ChessChallenge.PUZZLE,
-      puzzle,
-      rating: puzzle.rating,
-      moveIndex: 1,
-    };
-
-    this.chess = new Chess(challenge.puzzle.fen);
-    this.chess.makeMove(challenge.puzzle.moves[0]);
-    return challenge;
-  }
-
-  async getPosition(index, moveIndex, maxMoves) {
-    const position = this.chessPosition.getPosition(index, moveIndex);
-
-    // const challengeSession = {
-    //   type: ChessChallenge.POSITION,
-    //   index: index,
-    //   moveIndex: moveIndex,
-    //   maxMoves: this.getRandomNumber5(),
-    //   pass: this.pass,
-    // };
-
-    challenge = {
-      type: ChessChallenge.POSITION,
-      position,
-      rating: Math.floor((position.blackElo + position.whiteElo) / 2),
-      maxMoves,
-      moveCount: 0,
-      currentScore: undefined,
-      bestMove: undefined,
-      mate: undefined,
-      ratingChanges: [],
-    };
-
-    this.chess = new Chess();
-    challenge.position.moves.forEach(entry => this.chess.makeMove(entry.move));
-
-    const analysis = await requestAnalysis({ input: this.chess.movesSAN });
-    challenge.currentScore = analysis.eval;
-    challenge.bestMove = analysis.move;
-    challenge.mate = analysis.mate ? Number(analysis.mate) : null;
-    
-    return challenge;
-  }
-
-  async nextChallenge(challengeSession = null) {
-    this.solved = null;
-    this.pass = challengeSession ? challengeSession.pass : null;
-
-    let isPuzzle = challengeSession ? challengeSession.type === ChessChallenge.PUZZLE : undefined;
-    if (isPuzzle === undefined) {
-      const [newPool, value] = ChessChallenge.randomPoolNumber(this.pool, 6);
-      this.pool = newPool;
-      isPuzzle = value % 2 === 0;
-    }
-
-    let challenge;
-    if (isPuzzle) {
-      const index = challengeSession ? challengeSession.index : this.chessPuzzle.getRandomPuzzle(this.puzzleRating);
-      challenge = this.getPuzzle(index);
-    
-    } else {
-      const { index, moveIndex } = challengeSession ?
-        { index: challengeSession.index, moveIndex: challengeSession.moveIndex } :
-        this.chessPosition.getRandomPosition(this.positionRating);
-      
-      const maxMoves = challengeSession ? challengeSession.maxMoves : this.getRandomNumber5();
-
-      challenge = this.getPosition(index, moveIndex, maxMoves);
-    }
-
-    this.challenge = challenge;
-    return this.challenge;
-  }
-
-  getEvalRange(score, mate) {
-    if (mate < 0) return 0; // Black Mating
-    else if (mate > 0) return 8; // White Mating
-    else if (score > 2) return 7; // White Hard Winning
-    else if (score > 1) return 6; // White Winning
-    else if (score > 0.5) return 5; // White Advantage
-    else if (score > -0.5) return 4; // Drawish
-    else if (score > -1) return 3; // Black Advantage
-    else if (score > -2) return 2; // Black Hard Winning
-    else return 1; // Black Winning
-  }
-
-  normalizeEval(evalScore, mate = null) {
-    if (mate !== null) {
-      if (mate === 0) return 0;
-
-      // Diminishing returns, 7 approaching 8
-      return Math.sign(mate) * (7 + 1 / Math.abs(mate));
-    }
-
-    const sign = Math.sign(evalScore);
-    const abs = Math.abs(evalScore);
-
-    let score;
-    if (abs < 0.5) { // Drawish: 0 -> 0.5
-      score = abs * 4; // 0 -> 2
-    } else if (abs < 1) { // Advantage: 0.5 -> 1
-      score = 2 + (abs - 0.5) * 4; // 2 -> 4
-    } else if (abs < 2) { // Winning: 1 -> 2
-      score = 4 + (abs - 1) * 2; // 4 -> 6
-    } else { // Hard Winning: 2+
-      score = 6 + (1 - Math.exp(-(abs - 2) / 3)); // Diminishing returns, 6 approaching 7
-    }
-    return sign * score;
-  }
-
-  expectedPointLoss(evalBefore, evalAfter) {
-    // Convert evaluations to the player's perspective
-    const sign = this.chess.activeColor === PIECE_COLOR.WHITE ? 1 : -1;
-
-    evalBefore *= sign;
-    evalAfter *= sign;
-
-    // Convert pawn evaluation into expected score (0-1)
-    const expectedScore = (centiPawn) => 1 / (1 + Math.exp(-1.2 * centiPawn));
-
-    const before = expectedScore(evalBefore);
-    const after = expectedScore(evalAfter);
-
-    return Math.max(0, before - after);
-  }
-
-  getMoveClassification(pointLoss, categoryDiff) {
-    if (pointLoss <= 0) return "best";
-    if (pointLoss <= 0.04) return "excellent";
-    if (pointLoss <= 0.13) return "good";
-    if (pointLoss <= 0.18 || categoryDiff === 0) return "inaccuracy";
-    if (pointLoss <= 0.28) return "mistake";
-    return "blunder";
-  }
-
-  compareEvals(prevScore, prevMate, curScore, curMate) {
-    const categoryDiff = this.getEvalRange(curScore, curMate) - this.getEvalRange(prevScore, prevMate)
-    return {
-      categoryDiff: categoryDiff,
-      normalizeDiff: this.normalizeEval(curScore, curMate) - this.normalizeEval(prevScore, prevMate),
-      classification: this.getMoveClassification(this.expectedPointLoss(prevScore, curScore), categoryDiff),
-    };
-  }
-
-  getRatingChange(playerRating, challengeRating, pass, normalizeDiff = null, k = 32) {
-    const expected = 1 / (1 + 10 ** ((challengeRating - playerRating) / 400));
-    let ratingChange = Math.round(k * ((pass ? 1 : 0) - expected));
-
-    if (normalizeDiff) {
-      const diff = Math.max(0, normalizeDiff);
-      ratingChange *= Math.exp(-diff / 1.5);
-      ratingChange = Math.round(ratingChange);
-    }
-    return ratingChange
-  }
-
-  submitPuzzleMove(move) {
-    let result = {
-      correct: false,
-      solved: null,
-      pass: this.pass,
-      curMoveResult: null,
-      nextMoveResult: null,
-      ratingChange: null,
-    };
-
-    const moveUCI = this.chess.parseToUCINotation(move);
-    result.correct = this.chessPuzzle.evaluateMove(this.challenge.puzzle, this.challenge.moveIndex, moveUCI);
-    if (result.correct) {
-      result.curMoveResult = this.chess.makeMove(move);
-      this.challenge.moveIndex++;
-      if (this.challenge.moveIndex < this.challenge.puzzle.moves.length) {
-        const nextMove = this.chess.parseChessMove(this.challenge.puzzle.moves[this.challenge.moveIndex]);
-        result.nextMoveResult = this.chess.makeMove(nextMove);
-        this.challenge.moveIndex++;
-      } else {
-        result.solved = this.solved = true;
-        if (this.pass === null) {
-          result.pass = this.pass = true;
-          result.ratingChange = this.getRatingChange(this.puzzleRating, this.challenge.rating, this.pass);
-          this.puzzleRating = Math.min(3400, this.puzzleRating + result.ratingChange);
-        }
+      if (clock && moves.length) {
+        moves[moves.length - 1].time =
+          Number(clock[1]) * 3600 +
+          Number(clock[2]) * 60 +
+          Number(clock[3]);
       }
-    
-    } else {
-      result.solved = this.solved = false;
-      if (this.pass === null) {
-        result.pass = this.pass = false;
-        result.ratingChange = this.getRatingChange(this.puzzleRating, this.challenge.rating, this.pass);
-        this.puzzleRating = Math.max(0, this.puzzleRating + result.ratingChange);
+
+      // split and parse evaluations: [%eval 0.15]
+      const evaluation = token.match(/\[%eval\s+([#-]?\d+(?:\.\d+)?)\]/);
+
+      if (evaluation && moves.length) {
+        const value = evaluation[1];
+        moves[moves.length - 1].eval = value.startsWith("#") ? value : Number(value);
       }
-    }
-    
-    return result;
-  }
 
-  async submitPositionMove(move) {
-    let result = {
-      correct: false,
-      solved: null,
-      pass: this.pass,
-      curMoveResult: null,
-      nextMoveResult: null,
-      ratingChange: null,
-    };
-
-    const isBest = this.chess.sameMove(move, this.challenge.bestMove);
-    const analysis = isBest ?
-      { eval: this.challenge.currentScore, mate: this.challenge.mate, move: this.challenge.bestMove } :
-      await this.chessPosition.evaluateMove(this.chess, move);
-    const moveScore = analysis.eval;
-    const moveMate = analysis.mate ? Number(analysis.mate) : null;
-    const compare = this.compareEvals(this.challenge.currentScore, this.challenge.mate, moveScore, moveMate);
-    result.correct = Math.abs(compare.categoryDiff) < 2;
-    result.classification = compare.classification;
-
-    if (result.correct) {
-      let ratingChange = this.getRatingChange(this.positionRating, this.challenge.rating, true, compare.normalizeDiff);
-      this.challenge.ratingChanges.push(ratingChange);
-
-      result.curMoveResult = this.chess.makeMove(move);
-      this.challenge.moveCount++;
-      if (this.challenge.moveCount < this.challenge.maxMoves && result.curMoveResult.gameStatus === GAME_STATUS.INPROGRESS) {
-        let analysis = await requestAnalysis({ input: this.chess.movesSAN });
-        result.nextMoveResult = this.chess.makeMove(analysis.move);
-
-        analysis = await requestAnalysis({ input: this.chess.movesSAN });
-        this.challenge.currentScore = analysis.eval;
-        this.challenge.bestMove = analysis.move;
-        this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
-      } else {
-        result.solved = this.solved = true;
-        if (this.pass === null) {
-          result.pass = this.pass = true;
-          const sum = this.challenge.ratingChanges.reduce((acc, value) => acc + value, 0);
-          result.ratingChange = Math.round(sum / this.challenge.ratingChanges.length);
-          this.positionRating = Math.min(3600, this.positionRating + result.ratingChange);
-        }
-      }
-    
-    } else {
-      result.solved = this.solved = false;
-      if (this.pass === null) {
-        result.pass = this.pass = false;
-        result.ratingChange = this.getRatingChange(this.positionRating, this.challenge.rating, this.pass);
-        this.positionRating = Math.max(0, this.positionRating + result.ratingChange);
-      }
+      continue;
     }
 
-    return result;
+    if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token)) continue; // skip game result like 1-0 white wins
+
+    if (/^\$\d+$/.test(token)) continue; // skip chess NAG like $1 = Good Move
+
+    moves.push({
+      turn,
+      color,
+      move: token,
+      time: null,
+      eval: null,
+    });
+
+    color = color === "white" ? "black" : "white";
   }
 
-  async submitMove(move) {
-    if (this.solved) return null;
+  return moves;
+}
 
-    let result;
-    if (this.challenge.type === ChessChallenge.PUZZLE) {
-      result = this.submitPuzzleMove(move);
+function getRandomGamePly(moves) {
+  const total = moves.length;
 
-    } else if (this.challenge.type === ChessChallenge.POSITION) {
-      result = this.submitPositionMove(move);
-    }
+  // At least 2 full moves played, 1 full move remaining
+  const min = 4;
+  const max = total - 2;
 
-    return result;
-  }
+  if (max < min) return Math.ceil(moves.length / 2);
+
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+async function getOrCreatePositionChallenge(gameId, gamePly) {
+  const { data: existingChallenge } = await adminClient
+    .from("challenges")
+    .select()
+    .eq("game_id", gameId)
+    .eq("game_ply", gamePly)
+    .maybeSingle()
+    .throwOnError();
+  
+  if (existingChallenge) return existingChallenge;
+
+  const { data: challenge, error } = await adminClient
+    .from("challenges")
+    .insert({ game_id: gameId, game_ply: gamePly })
+    .select()
+    .single();
+  
+  if (error?.code === "23505") return getOrCreatePositionChallenge(gameId, gamePly);
+
+  if (error) throw error;
+
+  return challenge;
 }

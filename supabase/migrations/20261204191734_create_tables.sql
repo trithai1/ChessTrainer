@@ -74,6 +74,12 @@ create table public.challenges (
   puzzle_id text references public.puzzles(id),
   game_id bigint references public.games(id),
   game_ply smallint,
+  type text generated always as (
+    case
+      when puzzle_id is not null then 'puzzle'
+      when game_id is not null then 'position'
+    end
+  ) stored not null,
   created_at timestamptz not null default now(),
 
   constraint valid_challenge check (
@@ -228,6 +234,7 @@ create table public.challenge_attempts (
   status text not null default 'active',
   is_correct boolean,
   centipawn_loss integer[] not null default '{}',
+  max_moves smallint check (max_moves > 0),
 
   rating_before smallint,
   rating_after smallint,
