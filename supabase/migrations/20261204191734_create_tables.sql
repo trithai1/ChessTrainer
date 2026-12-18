@@ -32,6 +32,9 @@ create table public.games (
   utc_time time without time zone,
   white_elo smallint,
   black_elo smallint,
+  average_elo integer generated always as (
+    (white_elo::integer + black_elo::integer) / 2
+  ) stored,
   white_rating_diff smallint,
   black_rating_diff smallint,
   white_title text,
@@ -60,6 +63,9 @@ on public.games (utc_date);
 
 create index games_time_control_idx
 on public.games (time_control);
+
+create index games_average_elo_id_idx
+on public.games (average_elo, id);
 
 -- Challenges
 
