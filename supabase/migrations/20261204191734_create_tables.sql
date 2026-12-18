@@ -218,10 +218,10 @@ create table public.challenge_attempts (
   challenge_id bigint not null
     references public.challenges(id),
 
-  moves text,
+  moves text[] not null default '{}',
   status text not null default 'active',
   is_correct boolean,
-  centipawn_loss integer,
+  centipawn_loss integer[] not null default '{}',
 
   rating_before smallint,
   rating_after smallint,

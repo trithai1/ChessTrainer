@@ -32,9 +32,23 @@ class ChallengeManager {
     if (currentChallenge) return null;
 
     const challenge = getRandomChallenge(userId);
+
+    const { data: profile } = await adminClient
+      .from("profiles")
+      .select("puzzle_rating, position_rating")
+      .eq("id", userId)
+      .single()
+      .throwOnError();
+    
+    const rating = challenge.puzzle_id ? profile.puzzle_rating : profile.position_rating;
+    
     const { data: attempt } = await adminClient
       .from("challenge_attempts")
-      .insert(challenge)
+      .insert({
+        user_id: userId,
+        challenge_id: challenge.id,
+        rating_before: rating,
+      })
       .select()
       .single()
       .throwOnError();
