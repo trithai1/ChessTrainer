@@ -4,41 +4,45 @@ export default class ChessPuzzle {
     this.puzzles = [];
   }
 
-  async load() {
-    const response = await fetch("src/assets/data/sampled_puzzles_25.csv");
-    if (!response.ok) throw new Error(`Failed to load puzzles: ${response.status}`);
-    const text = await response.text();
-
-    const lines = text.trim().split(/\r?\n/);
-    const headers = lines[0].split(",");
-
-    for (const line of lines.slice(1)) {
-      const values = line.split(",");
-
-      const row = Object.fromEntries(
-        headers.map((header, i) => [header, values[i]])
-      );
-
-      const puzzle = {
-        id: row.PuzzleId,
-        fen: row.FEN,
-        moves: row.Moves.split(" "),
-        rating: Number(row.Rating),
-        ratingDeviation: Number(row.RatingDeviation),
-        popularity: Number(row.Popularity),
-        nbPlays: Number(row.NbPlays),
-        themes: row.Themes.split(" "),
-        gameUrl: row.GameUrl,
-        openingTags: row.OpeningTags ? row.OpeningTags.split(" ") : [],
-        dailyDate: row.DailyDate || null,
-      };
-
-      this.puzzles.push(puzzle);
-    }
-
-    this.puzzles = this.puzzles.sort((a, b) => a.rating - b.rating);
-    console.log(`Loaded ${lines.slice(1).length} puzzles`);
+  parseMoves(moves) {
+    return row.Moves.split(" ");
   }
+
+  // async load() {
+  //   const response = await fetch("src/assets/data/sampled_puzzles_25.csv");
+  //   if (!response.ok) throw new Error(`Failed to load puzzles: ${response.status}`);
+  //   const text = await response.text();
+
+  //   const lines = text.trim().split(/\r?\n/);
+  //   const headers = lines[0].split(",");
+
+  //   for (const line of lines.slice(1)) {
+  //     const values = line.split(",");
+
+  //     const row = Object.fromEntries(
+  //       headers.map((header, i) => [header, values[i]])
+  //     );
+
+  //     const puzzle = {
+  //       id: row.PuzzleId,
+  //       fen: row.FEN,
+  //       moves: row.Moves.split(" "),
+  //       rating: Number(row.Rating),
+  //       ratingDeviation: Number(row.RatingDeviation),
+  //       popularity: Number(row.Popularity),
+  //       nbPlays: Number(row.NbPlays),
+  //       themes: row.Themes.split(" "),
+  //       gameUrl: row.GameUrl,
+  //       openingTags: row.OpeningTags ? row.OpeningTags.split(" ") : [],
+  //       dailyDate: row.DailyDate || null,
+  //     };
+
+  //     this.puzzles.push(puzzle);
+  //   }
+
+  //   this.puzzles = this.puzzles.sort((a, b) => a.rating - b.rating);
+  //   console.log(`Loaded ${lines.slice(1).length} puzzles`);
+  // }
 
   lowerBound(rating) {
     let left = 0;

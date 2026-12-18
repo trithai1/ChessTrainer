@@ -4,6 +4,7 @@ import ChessPosition from "./chessPosition.js";
 import { requestAnalysis } from "./chessAnalysis.js";
 import { GAME_STATUS, PIECE_COLOR } from "../../../Logicore/chess_constants.js";
 
+
 export default class ChessChallenge {
   // Type
   static PUZZLE = "puzzle";
@@ -14,17 +15,11 @@ export default class ChessChallenge {
     this.pool = [];
     this.chessPuzzle = new ChessPuzzle();
     this.chessPosition = new ChessPosition();
-    this.chessAnalysis = new ChessAnalysis();
     this.puzzleRating = 1000;
     this.positionRating = 1000;
     this.challenge;
     this.solved = null;
     this.pass = null;
-  }
-
-  async load() {
-    await this.chessPuzzle.load();
-    await this.chessPosition.load();
   }
 
   static randomPoolNumber(pool, n) {
@@ -58,40 +53,39 @@ export default class ChessChallenge {
     return 1;
   }
 
-  setupPuzzle(index) {
+  getPuzzle(index) {
     const puzzle = this.chessPuzzle.getPuzzle(index);
 
-    const challengeSession = {
-      type: ChessChallenge.PUZZLE,
-      index: index,
-      pass: this.pass,
-    };
+    // const challengeSession = {
+    //   type: ChessChallenge.PUZZLE,
+    //   index: index,
+    //   pass: this.pass,
+    // };
 
-    this.challenge = {
+    challenge = {
       type: ChessChallenge.PUZZLE,
       puzzle,
       rating: puzzle.rating,
       moveIndex: 1,
     };
 
-    this.chess = new Chess(this.challenge.puzzle.fen);
-    this.chess.makeMove(this.challenge.puzzle.moves[0]);
-    
-    return challengeSession;
+    this.chess = new Chess(challenge.puzzle.fen);
+    this.chess.makeMove(challenge.puzzle.moves[0]);
+    return challenge;
   }
 
-  async setupPosition(index, moveIndex, maxMoves) {
+  async getPosition(index, moveIndex, maxMoves) {
     const position = this.chessPosition.getPosition(index, moveIndex);
 
-    const challengeSession = {
-      type: ChessChallenge.POSITION,
-      index: index,
-      moveIndex: moveIndex,
-      maxMoves: this.getRandomNumber5(),
-      pass: this.pass,
-    };
+    // const challengeSession = {
+    //   type: ChessChallenge.POSITION,
+    //   index: index,
+    //   moveIndex: moveIndex,
+    //   maxMoves: this.getRandomNumber5(),
+    //   pass: this.pass,
+    // };
 
-    this.challenge = {
+    challenge = {
       type: ChessChallenge.POSITION,
       position,
       rating: Math.floor((position.blackElo + position.whiteElo) / 2),
@@ -104,23 +98,17 @@ export default class ChessChallenge {
     };
 
     this.chess = new Chess();
-    this.challenge.position.moves.forEach(entry => this.chess.makeMove(entry.move));
+    challenge.position.moves.forEach(entry => this.chess.makeMove(entry.move));
 
-    const analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
-    this.challenge.currentScore = analysis.eval;
-    this.challenge.bestMove = analysis.move;
-    this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
+    const analysis = await requestAnalysis({ input: this.chess.movesSAN });
+    challenge.currentScore = analysis.eval;
+    challenge.bestMove = analysis.move;
+    challenge.mate = analysis.mate ? Number(analysis.mate) : null;
     
-    return challengeSession;
+    return challenge;
   }
 
   async nextChallenge(challengeSession = null) {
-    challengeSession = {
-      "type": "puzzle",
-      "index": 109,
-      "pass": true
-    }
-
     this.solved = null;
     this.pass = challengeSession ? challengeSession.pass : null;
 
@@ -131,10 +119,10 @@ export default class ChessChallenge {
       isPuzzle = value % 2 === 0;
     }
 
-    let newChallengeSession;
+    let challenge;
     if (isPuzzle) {
       const index = challengeSession ? challengeSession.index : this.chessPuzzle.getRandomPuzzle(this.puzzleRating);
-      newChallengeSession = this.setupPuzzle(index);
+      challenge = this.getPuzzle(index);
     
     } else {
       const { index, moveIndex } = challengeSession ?
@@ -143,11 +131,11 @@ export default class ChessChallenge {
       
       const maxMoves = challengeSession ? challengeSession.maxMoves : this.getRandomNumber5();
 
-      newChallengeSession = this.setupPosition(index, moveIndex, maxMoves);
+      challenge = this.getPosition(index, moveIndex, maxMoves);
     }
 
-    console.log(newChallengeSession);
-    return newChallengeSession;
+    this.challenge = challenge;
+    return this.challenge;
   }
 
   getEvalRange(score, mate) {
@@ -285,7 +273,7 @@ export default class ChessChallenge {
     const isBest = this.chess.sameMove(move, this.challenge.bestMove);
     const analysis = isBest ?
       { eval: this.challenge.currentScore, mate: this.challenge.mate, move: this.challenge.bestMove } :
-      await this.chessPosition.evaluateMove(this.chessAnalysis, this.chess, move);
+      await this.chessPosition.evaluateMove(this.chess, move);
     const moveScore = analysis.eval;
     const moveMate = analysis.mate ? Number(analysis.mate) : null;
     const compare = this.compareEvals(this.challenge.currentScore, this.challenge.mate, moveScore, moveMate);
@@ -299,10 +287,10 @@ export default class ChessChallenge {
       result.curMoveResult = this.chess.makeMove(move);
       this.challenge.moveCount++;
       if (this.challenge.moveCount < this.challenge.maxMoves && result.curMoveResult.gameStatus === GAME_STATUS.INPROGRESS) {
-        let analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
+        let analysis = await requestAnalysis({ input: this.chess.movesSAN });
         result.nextMoveResult = this.chess.makeMove(analysis.move);
 
-        analysis = await this.chessAnalysis.requestAnalysis({ input: this.chess.movesSAN });
+        analysis = await requestAnalysis({ input: this.chess.movesSAN });
         this.challenge.currentScore = analysis.eval;
         this.challenge.bestMove = analysis.move;
         this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;

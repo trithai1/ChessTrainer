@@ -1,12 +1,14 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth";
-import { getNextChallenge, submitMove } from "../controllers/challenge";
+import { getCurrentChallenge, gotoNextChallenge, submitMove } from "../controllers/challenge";
 
 
 const router = Router();
 router.use(authenticate);
 
-router.get("/getNextChallenge", getNextChallenge);
+router.get("/getCurrentChallenge", getCurrentChallenge);
+
+router.post("/gotoNextChallenge", gotoNextChallenge);
 
 router.post("/submitMove", submitMove);
 
