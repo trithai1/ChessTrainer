@@ -232,7 +232,7 @@ create table public.challenge_attempts (
 
   moves text[] not null default '{}',
   status text not null default 'active',
-  is_correct boolean,
+  solved boolean,
   centipawn_loss integer[] not null default '{}',
   max_moves smallint check (max_moves > 0),
 

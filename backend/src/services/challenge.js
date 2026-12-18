@@ -57,7 +57,7 @@ export async function getRandomPositionChallenge(rating, range = 100) {
   const moves = parseGamePng(game.pgn);
   const gamePly = getRandomGamePly(moves);
 
-  const challenge = await getOrCreatePositionChallenge(game.id, gamePly);
+  const challenge = await getOrCreatePositionChallenge(game.id, gamePly, maxMoves);
   return challenge;
 }
 
@@ -160,7 +160,7 @@ function getRandomGamePly(moves) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-async function getOrCreatePositionChallenge(gameId, gamePly) {
+async function getOrCreatePositionChallenge(gameId, gamePly, maxMoves) {
   const { data: existingChallenge } = await adminClient
     .from("challenges")
     .select()
@@ -182,4 +182,25 @@ async function getOrCreatePositionChallenge(gameId, gamePly) {
   if (error) throw error;
 
   return challenge;
+}
+
+export function getMaxMoves(rating, minElo = 0, maxElo = 3000) {
+  const t = Math.max(0, Math.min(1, (rating - minElo) / (maxElo - minElo)));
+
+  // Weights for numbers 1-5
+  const lowElo = [86, 8, 3, 2, 1];
+  const highElo = [28, 40, 28, 2.5, 1.5];
+
+  const weights = lowElo.map((w, i) =>
+    w + (highElo[i] - w) * t
+  );
+
+  let roll = Math.random() * 100;
+
+  for (let i = 0; i < weights.length; i++) {
+    roll -= weights[i];
+    if (roll < 0) return i + 1;
+  }
+
+  return 1;
 }

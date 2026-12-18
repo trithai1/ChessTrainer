@@ -1,6 +1,6 @@
 import { adminClient } from "../config/supabaseClient";
 import ChessChallenge from "../models/challenge";
-import { getRandomPuzzleChallenge, getRandomPositionChallenge } from "../services/challenge";
+import { getRandomPuzzleChallenge, getRandomPositionChallenge, getMaxMoves } from "../services/challenge";
 
 
 class ChallengeManager {
@@ -42,14 +42,16 @@ class ChallengeManager {
       await getRandomPuzzleChallenge(profile.puzzle_rating) :
       await getRandomPositionChallenge(profile.position_rating);
 
-    const rating = challenge.puzzle_id ? profile.puzzle_rating : profile.position_rating;
+    const rating = challenge.type === "puzzle" ? profile.puzzle_rating : profile.position_rating;
     
+    const maxMoves = challenge.type === "puzzle" ? null : getMaxMoves(rating);
     const { data: attempt } = await adminClient
       .from("challenge_attempts")
       .insert({
         user_id: userId,
         challenge_id: challenge.id,
         rating_before: rating,
+        max_moves: maxMoves,
       })
       .select()
       .single()
