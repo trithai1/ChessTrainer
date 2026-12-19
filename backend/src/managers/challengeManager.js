@@ -1,6 +1,6 @@
-import { adminClient } from "../config/supabaseClient";
-import ChessChallenge from "../models/challenge";
-import { getRandomPuzzleChallenge, getRandomPositionChallenge, getMaxMoves } from "../services/challenge";
+import { adminClient } from "../config/supabaseClient.js";
+import ChessChallenge from "../models/challenge.js";
+import { getRandomPuzzleChallenge, getRandomPositionChallenge, getMaxMoves } from "../services/challenge.js";
 
 
 class ChallengeManager {

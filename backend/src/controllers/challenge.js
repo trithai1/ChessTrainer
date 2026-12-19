@@ -1,4 +1,4 @@
-import { challengeManager } from "../managers/challengeManager";
+import { challengeManager } from "../managers/challengeManager.js";
 
 
 export async function getCurrentChallenge(req, res) {

@@ -1,5 +1,5 @@
 import Chess from "../../../Logicore/chess.js";
-import { requestAnalysis } from "./chessAnalysis.js";
+import { requestAnalysis } from "../services/analysis.js";
 import { GAME_STATUS, PIECE_COLOR } from "../../../Logicore/chess_constants.js";
 import { adminClient } from "../config/supabaseClient.js";
 import { parseGamePng } from "../services/challenge.js";

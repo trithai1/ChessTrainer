@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { authenticate } from "../middleware/auth";
-import { getCurrentChallenge, gotoNextChallenge, submitMove } from "../controllers/challenge";
+import { authenticate } from "../middleware/auth.js";
+import { getCurrentChallenge, gotoNextChallenge, submitMove } from "../controllers/challenge.js";
 
 
 const router = Router();
