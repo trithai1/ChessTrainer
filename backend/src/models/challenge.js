@@ -67,17 +67,18 @@ export default class ChessChallenge {
         .throwOnError();
       
       const analysis = await requestAnalysis({ input: this.chess.movesSAN });
-      const moves = parseGamePng(game.pgn);
+      const moves = parseGamePng(game.pgn).slice(0, challenge.game_ply);
 
       this.chess = new Chess();
       moves.forEach(entry => this.chess.makeMove(entry.move));
+      this.attempt.moves.forEach(entry => this.chess.makeMove(entry.move));
       
       this.challenge = {
         ...challenge,
         game,
         
         moves,
-        moveCount: 0,
+        moveCount: this.attempt.moves.length,
         ratingChanges: [],
 
         currentScore: analysis.eval,
@@ -87,6 +88,37 @@ export default class ChessChallenge {
       
       return this.challenge;
     }
+  }
+
+  async updateAttempt() {
+    const rating = this.challenge.type === ChessChallenge.PUZZLE ? this.user.puzzle_rating : this.user.position_rating;
+
+    const { data: attempt } = await adminClient
+      .from("challenge_attempts")
+      .update({
+        moves: this.attempt.moves,
+        status: this.attempt.status,
+        solved: this.attempt.solved,
+        rating_after: this.attempt.status === "completed" ? rating : null,
+        completed_at: new Date().toISOString(),
+        centipawn_losses: this.attempt.centipawn_losses,
+      })
+      .eq("id", this.attempt.id)
+      .select()
+      .single()
+      .throwOnError();
+    
+    const ratingColumn = this.challenge.type === ChessChallenge.PUZZLE ? "puzzle_rating" : "position_rating";
+
+    await adminClient
+      .from("profiles")
+      .update({
+        [ratingColumn]: rating,
+      })
+      .eq("id", this.user.id)
+      .throwOnError();
+    
+    return attempt;
   }
 
   async submitMove(move) {
@@ -123,6 +155,7 @@ export default class ChessChallenge {
       this.user.puzzle_rating = correct ?
         Math.min(3400, this.user.puzzle_rating + ratingChange) :
         Math.max(0, this.user.puzzle_rating + ratingChange);
+      this.updateAttempt();
     }
 
     if (correct && !this.isLastMove) {
@@ -167,12 +200,21 @@ export default class ChessChallenge {
     this.isLastMove = this.challenge.moveCount >= this.challenge.maxMoves || curMoveResult.gameStatus !== GAME_STATUS.INPROGRESS;
     if (this.attempt.status === "active" && (this.isLastMove || !correct)) {
       this.attempt.status = "completed";
+      this.attempt.solved = correct;
       
       const sum = this.challenge.ratingChanges.reduce((acc, value) => acc + value, 0);
       const ratingChange = Math.round(sum / this.challenge.ratingChanges.length);
       this.user.position_rating = correct ?
         Math.min(3400, this.user.position_rating + ratingChange) :
         Math.max(0, this.user.position_rating + ratingChange);
+    }
+
+    if (this.attempt.status === "active") {
+      this.attempt.moves.push(move);
+
+      const loss = Math.round(Math.max(0, this.challenge.currentScore - moveScore) * 100);
+      this.attempt.centipawn_losses.push(loss);
+      this.updateAttempt();
     }
 
     if (correct && !this.isLastMove) {      

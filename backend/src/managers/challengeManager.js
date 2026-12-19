@@ -69,11 +69,6 @@ class ChallengeManager {
     if (!currentChallenge) return { error: "No active challenge" };
 
     const result = currentChallenge.submitMove(move);
-
-    // update database move made and centipawn in attempt if position
-
-    // if challenge is done, update database status and new rating
-
     return { data: result };
   }
 }

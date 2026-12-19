@@ -238,7 +238,6 @@ create table public.challenge_attempts (
 
   rating_before smallint,
   rating_after smallint,
-  time_taken_ms integer,
 
   started_at timestamptz not null default now(),
   completed_at timestamptz,
@@ -246,7 +245,6 @@ create table public.challenge_attempts (
   check (
     status in ('active', 'completed', 'skipped')
   ),
-  check (time_taken_ms >= 0),
   check (centipawn_loss >= 0),
   check (completed_at >= started_at)
 );
