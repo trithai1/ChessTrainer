@@ -32,8 +32,8 @@ export async function gotoNextChallenge(req, res) {
 }
 
 export async function submitMove(req, res) {
-  const { data, error } = challengeManager.submitMove(req.user.id, req.body.move);
+  const { data, error } = await challengeManager.submitMove(req.user.id, req.body.move);
   if (error) return res.status(409).json({ error });
-  
+
   return res.status(200).json({ result: data });
 }

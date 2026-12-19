@@ -9,7 +9,8 @@ class ChallengeManager {
   }
 
   async getCurrentChallenge(userId) {
-    if (this.challengeManager.get(userId)?.status === "active") return this.challengeManager(userId);
+    let chessChallenge = this.challengeManager.get(userId);
+    if (chessChallenge?.attempt.status === "active") return chessChallenge;
 
     const { data: attempt } = await adminClient
       .from("challenge_attempts")
@@ -21,7 +22,7 @@ class ChallengeManager {
     
     if (!attempt) return null;
     
-    const chessChallenge = new ChessChallenge();
+    chessChallenge = new ChessChallenge();
     await chessChallenge.load(attempt);
     
     this.challengeManager.set(userId, chessChallenge);
@@ -58,7 +59,7 @@ class ChallengeManager {
       .single()
       .throwOnError();
 
-    const chessChallenge = new ChessChallenge();
+      const chessChallenge = new ChessChallenge();
     await chessChallenge.load(attempt);
     
     this.challengeManager.set(userId, chessChallenge);
@@ -67,9 +68,9 @@ class ChallengeManager {
 
   async submitMove(userId, move) {
     const currentChallenge = await this.getCurrentChallenge(userId);
-    if (!currentChallenge) return { error: "No active challenge" };
+    if (!currentChallenge) return { data: null, error: "No active challenge" };
 
-    const result = currentChallenge.submitMove(move);
+    const result = await currentChallenge.submitMove(move);
     return { data: result };
   }
 }

@@ -79,5 +79,5 @@ type PositionMoveResponse = BaseMoveResponse & {
 };
 
 export type SubmitMoveResponse = {
-  result: PuzzleMoveResponse | PositionMoveResponse;
+  result: PuzzleMoveResponse | PositionMoveResponse | null;
 };

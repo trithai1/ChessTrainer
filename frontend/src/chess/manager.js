@@ -37,6 +37,7 @@ const COLORS = {
   page: {
     yellow: "rgb(247, 211, 111)",
     white: "white",
+    gray: "rgba(255, 255, 255, 0.5)",
   },
 
   correct: "rgb(69, 190, 65)",
@@ -344,7 +345,7 @@ function applyMoveResult(moveResult) {
   return true;
 }
 
-function performPieceMove(chess, move) {
+function performPieceMove(move) {
   move = chess.parseChessMove(move);
   const moveResult = chess.makeMove(move);
   return applyMoveResult(moveResult);
@@ -352,7 +353,7 @@ function performPieceMove(chess, move) {
 
 async function performChallengeMove(move) {
   move = chess.parseChessMove(move);
-  let result = chess.verifyMove(move) ? await submitMove(move) : null;
+  let { result } = chess.verifyMove(move) ? await submitMove(move) : null;
 
   if (!result || !result.correct) {
     const piece = chess.getPiece(move.from.row, move.from.col);
@@ -360,8 +361,18 @@ async function performChallengeMove(move) {
     return result;
   }
 
-  applyMoveResult(result.curMoveResult);
-  if (!result.solved) applyMoveResult(result.nextMoveResult);
+  performPieceMove({
+    from: result.curMoveResult.from,
+    to: result.curMoveResult.to,
+    promotion: result.curMoveResult.promotion,
+  });
+
+  if (result.status === "active") performPieceMove({
+    from: result.nextMoveResult.from,
+    to: result.nextMoveResult.to,
+    promotion: result.nextMoveResult.promotion,
+  });
+
   return result;
 }
 
@@ -380,17 +391,6 @@ function playSound(moveResult) {
 }
 
 function updateSidePanel(result) {
-  if (result.solved === false && result.type === ChessChallenge.PUZZLE) {
-    puzzleRatingEl.style.border = `1px solid ${COLORS.incorrect}`;
-    puzzleRatingLabelEl.style.color = COLORS.incorrect;
-    puzzleRatingValueEl.textContent = result.rating;
-
-  } else if (result.solved === false && result.type === ChessChallenge.POSITION) {
-    positionRatingEl.style.border = `1px solid ${COLORS.incorrect}`;
-    positionRatingLabelEl.style.color = COLORS.incorrect;
-    positionRatingValueEl.textContent = result.rating;
-  }
-
   if (result.type === ChessChallenge.POSITION) {
     const classification = CLASSIFICATION[result?.classification ?? "default"];
     const color = Object.hasOwn(result, "classification") ? COLORS[result.classification] : COLORS.page.yellow;
@@ -404,16 +404,35 @@ function updateSidePanel(result) {
     puzzleRatingEl.style.border = `1px solid ${COLORS.correct}`;
     puzzleRatingLabelEl.style.color = COLORS.correct;
     puzzleRatingValueEl.textContent = result.rating;
+  
+  } else if (result.solved === false && result.type === ChessChallenge.PUZZLE) {
+    puzzleRatingEl.style.border = `1px solid ${COLORS.incorrect}`;
+    puzzleRatingLabelEl.style.color = COLORS.incorrect;
+    puzzleRatingValueEl.textContent = result.rating;
   }
-  else if (result.solved && result.type === ChessChallenge.POSITION) {
+  
+  if (result.solved === false && result.type === ChessChallenge.POSITION) {
+    positionRatingEl.style.border = `1px solid ${COLORS.incorrect}`;
+    positionRatingLabelEl.style.color = COLORS.incorrect;
+    positionRatingValueEl.textContent = result.rating;
+  
+  } else if (result.solved && result.type === ChessChallenge.POSITION) {
     positionRatingEl.style.border = `1px solid ${COLORS.correct}`;
     positionRatingLabelEl.style.color = COLORS.correct;
     positionRatingValueEl.textContent = result.rating;
   }
 
-  if (result.status === "completed") {
+  if (result.solved) {
     nextChallengeEl.disabled = false;
     nextChallengeEl.textContent = "▶ Solved!";
+    nextChallengeEl.style.color = COLORS.correct;
+    nextChallengeEl.style.border = `2px solid ${COLORS.correct}`;
+  
+  } else if (result.solved === false) {
+    nextChallengeEl.disabled = false;
+    nextChallengeEl.textContent = "▶ Failed!";
+    nextChallengeEl.style.color = COLORS.incorrect;
+    nextChallengeEl.style.border = `2px solid ${COLORS.incorrect}`;
   }
 }
 
@@ -439,6 +458,8 @@ function initializeSidePanel(user, challenge) {
 
   nextChallengeEl.disabled = true;
   nextChallengeEl.textContent = "Inprogress...";
+  nextChallengeEl.style.color = COLORS.page.gray;
+  nextChallengeEl.style.border = `2px solid ${COLORS.page.gray}`;
 
   if (challenge.status === "active") return;
   
@@ -457,7 +478,7 @@ async function setupChallenge() {
   let challenge = await getCurrentChallenge();
   if (challenge === null) challenge = await gotoNextChallenge();
 
-  const user = getProfile();
+  const user = await getProfile();
 
   const firstMove = challenge.moves.at(-1);
   chess = new Chess(challenge.fen);
@@ -468,7 +489,7 @@ async function setupChallenge() {
   svg_utils.removeAllSVG();
   
   fenToChessboard(chess.getFen());
-  performPieceMove(chess, firstMove);
+  performPieceMove(firstMove);
   initializeSidePanel(user, challenge);
 }
 

@@ -25,7 +25,7 @@ export default class ChessChallenge {
     
     const { data: user } = await adminClient
       .from("profiles")
-      .select("puzzle_rating, position_rating")
+      .select("id, puzzle_rating, position_rating")
       .eq("id", this.attempt.user_id)
       .single()
       .throwOnError();
@@ -131,7 +131,7 @@ export default class ChessChallenge {
     } else if (this.challenge.type === ChessChallenge.POSITION) {
       result = this.submitPositionMove(move);
     }
-
+    
     return result;
   }
 
@@ -146,7 +146,7 @@ export default class ChessChallenge {
       this.challenge.moveIndex++;
     }
     
-    this.isLastMove = this.challenge.moveIndex >= this.challenge.puzzle.moves.length;
+    this.isLastMove = this.challenge.moveIndex >= this.challenge.moves.length;
     if (this.attempt.status === "active" && (this.isLastMove || !correct)) {
       this.attempt.status = "completed";
       this.attempt.solved = correct;
@@ -159,8 +159,8 @@ export default class ChessChallenge {
     }
 
     if (correct && !this.isLastMove) {
-      const nextMove = this.chess.parseChessMove(this.challenge.puzzle.moves[this.challenge.moveIndex]);
-      result.nextMoveResult = this.chess.makeMove(nextMove);
+      const nextMove = this.chess.parseChessMove(this.challenge.moves[this.challenge.moveIndex]);
+      nextMoveResult = this.chess.makeMove(nextMove);
       this.challenge.moveIndex++;
     }
     
