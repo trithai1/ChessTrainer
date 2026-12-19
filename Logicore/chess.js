@@ -599,6 +599,7 @@ export default class Chess {
         
         const moveResult = this.applyMove(move);
         if (moveResult.success) {
+            moveResult.san = san;
             this.movesSAN.push(san);
             this.movesUCI.push(this.parseToUCINotation(move));
         }

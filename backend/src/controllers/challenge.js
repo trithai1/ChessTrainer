@@ -2,25 +2,38 @@ import { challengeManager } from "../managers/challengeManager";
 
 
 export async function getCurrentChallenge(req, res) {
-  const chessChallenge = await challengeManager.getCurrentChallenge(req.user.id);
-  return res.status(201).send({ type, fen, moves });
+  const challenge = await challengeManager.getCurrentChallenge(req.user.id);
+  
+  return res.status(200).send({
+    type: challenge.type,
+    status: challenge.attempt.status,
+    solved: challenge.attempt.solved,
+    fen: challenge.chess.initialFen,
+    moves: challenge.chess.movesUCI,
+  });
 }
 
 export async function gotoNextChallenge(req, res) {
-  const outputFoo = await challengeManager.gotoNextChallenge(req.user.id);
+  const challenge = await challengeManager.gotoNextChallenge(req.user.id);
 
-  if (!outputFoo) {
+  if (!challenge) {
     return res.status(409).json({
       error: "Current challenge still in progress",
     });
   }
-
-  return res.status(201).send({ type, fen, moves });
+  
+  return res.status(201).send({
+    type: challenge.type,
+    status: challenge.attempt.status,
+    solved: challenge.attempt.solved,
+    fen: challenge.chess.initialFen,
+    moves: challenge.chess.movesUCI,
+  });
 }
 
 export async function submitMove(req, res) {
   const { data, error } = challengeManager.submitMove(req.user.id, req.body.move);
   if (error) return res.status(409).json({ error });
   
-  return res.status(200).send({ data });
+  return res.status(200).send({ result: data });
 }

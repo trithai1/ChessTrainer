@@ -165,6 +165,7 @@ export default class ChessChallenge {
     }
     
     return {
+      type: ChessChallenge.PUZZLE,
       correct,
       solved: this.attempt.solved,
       status: this.attempt.status,
@@ -228,6 +229,7 @@ export default class ChessChallenge {
     }
 
     return {
+      type: ChessChallenge.POSITION,
       correct,
       solved: this.attempt.solved,
       status: this.attempt.status,
