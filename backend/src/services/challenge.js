@@ -1,3 +1,6 @@
+import { adminClient } from "../config/supabaseClient.js";
+
+
 export async function getRandomPuzzleChallenge(rating, range = 100) {
   const minRating = rating - range;
   const maxRating = rating + range;

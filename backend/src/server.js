@@ -13,6 +13,14 @@ app.use(cors({
   origin: [process.env.CLIENT_URL, "https://chess-api.com/v1"],
 }));
 
+app.use((req, res, next) => {
+  res.on("finish", () => {
+    console.log(`Request from ${req.user?.id}`);
+  });
+  
+  next();
+});
+
 app.get("/", (req, res) => {
   res.status(200).send("Health Check, coming from server");
 });

@@ -55,7 +55,7 @@ export default class ChessChallenge {
       }
 
       this.chess = new Chess(this.challenge.puzzle.fen);
-      this.chess.makeMove(this.challenge.puzzle.moves[0]);
+      this.chess.makeMove(this.challenge.moves[0]);
       return this.challenge;
     
     } else {

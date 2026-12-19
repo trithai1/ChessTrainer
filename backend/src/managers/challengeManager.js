@@ -13,7 +13,7 @@ class ChallengeManager {
 
     const { data: attempt } = await adminClient
       .from("challenge_attempts")
-      .select("challenge_id, moves")
+      .select("*")
       .eq("user_id", userId)
       .eq("status", "active")
       .maybeSingle()
@@ -21,7 +21,8 @@ class ChallengeManager {
     
     if (!attempt) return null;
     
-    const chessChallenge = new ChessChallenge(attempt);
+    const chessChallenge = new ChessChallenge();
+    await chessChallenge.load(attempt);
     
     this.challengeManager.set(userId, chessChallenge);
     return chessChallenge;

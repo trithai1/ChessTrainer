@@ -455,7 +455,7 @@ function initializeSidePanel(user, challenge) {
 
 async function setupChallenge() {
   let challenge = await getCurrentChallenge();
-  if (challenge === null) challenge = gotoNextChallenge();
+  if (challenge === null) challenge = await gotoNextChallenge();
 
   const user = getProfile();
 
@@ -478,7 +478,19 @@ async function setupChallenge() {
 let drawing = false;
 let startRow, startCol, endRow, endCol;
 
+let initializing = false;
 export async function initializeChallenge() {
+  if (initializing) return;
+  initializing = true;
+
+  try {
+    await setupPage();
+  } finally {
+    initializing = false;
+  }
+}
+
+export async function setupPage() {
   // Elements
   // ------------
 

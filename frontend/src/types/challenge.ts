@@ -78,6 +78,6 @@ type PositionMoveResponse = BaseMoveResponse & {
   classification: string;
 };
 
-export type SubmitMoveResponse =
-  | PuzzleMoveResponse
-  | PositionMoveResponse;
+export type SubmitMoveResponse = {
+  result: PuzzleMoveResponse | PositionMoveResponse;
+};

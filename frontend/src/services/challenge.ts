@@ -2,7 +2,7 @@ import { apiFetch } from "../lib/api";
 import type { BoardSetup, SubmitMoveResponse } from "../types/challenge.ts";
 
 
-export async function getCurrentChallenge(): Promise<BoardSetup> {
+export async function getCurrentChallenge(): Promise<BoardSetup | null> {
   const response = await apiFetch("/api/challenge/getCurrentChallenge");
   return response.json();
 }
