@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
 import profileRouter from "./routes/profile.js";
-import analysisRouter from "./routes/analysis.js";
 import challengeRouter from "./routes/challenge.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -26,8 +25,6 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/profiles", profileRouter);
-
-app.use("/api/analysis", analysisRouter);
 
 app.use("/api/challenge", challengeRouter);
 

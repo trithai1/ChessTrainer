@@ -82,7 +82,7 @@ export default class ChessChallenge {
         ratingChanges: [],
 
         currentScore: analysis.eval,
-        bestMove: analysis.move,
+        bestMove: analysis.bestMove,
         mate: analysis.mate ? Number(analysis.mate) : null,
       }
       
@@ -181,7 +181,7 @@ export default class ChessChallenge {
 
     const isBest = this.chess.sameMove(move, this.challenge.bestMove);
     const analysis = isBest ?
-      { eval: this.challenge.currentScore, mate: this.challenge.mate, move: this.challenge.bestMove } :
+      { eval: this.challenge.currentScore, mate: this.challenge.mate, bestMove: this.challenge.bestMove } :
       await this.evaluatePositionMove(move);
     const moveScore = analysis.eval;
     const moveMate = analysis.mate ? Number(analysis.mate) : null;
@@ -220,11 +220,11 @@ export default class ChessChallenge {
 
     if (correct && !this.isLastMove) {      
       const moveAnalysis = await requestAnalysis({ input: this.chess.movesSAN });
-      nextMoveResult = this.chess.makeMove(moveAnalysis.move);
+      nextMoveResult = this.chess.makeMove(moveAnalysis.bestMove);
 
       const analysis = await requestAnalysis({ input: this.chess.movesSAN });
       this.challenge.currentScore = analysis.eval;
-      this.challenge.bestMove = analysis.move;
+      this.challenge.bestMove = analysis.bestMove;
       this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
     }
 
@@ -247,8 +247,10 @@ export default class ChessChallenge {
   }
 
   async evaluatePositionMove(move) {
-    const input = [...this.chess.movesSAN, this.chess.parseToSANNotation(move)];
-    return requestAnalysis({ input });
+    return requestAnalysis({ 
+      fen: this.chess.getFen(),
+      moves: [ this.chess.parseToSANNotation(move) ],
+    });
   }
 
   getRatingChange(playerRating, challengeRating, pass, normalizeDiff = null, k = 32) {
