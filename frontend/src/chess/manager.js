@@ -425,14 +425,12 @@ function updateSidePanel(result) {
   if (result.solved) {
     nextChallengeEl.disabled = false;
     nextChallengeEl.textContent = "▶ Solved!";
-    nextChallengeEl.style.color = COLORS.correct;
-    nextChallengeEl.style.border = `2px solid ${COLORS.correct}`;
+    nextChallengeEl.style.setProperty("--accent-color", COLORS.correct);
   
   } else if (result.solved === false) {
     nextChallengeEl.disabled = false;
     nextChallengeEl.textContent = "▶ Failed!";
-    nextChallengeEl.style.color = COLORS.incorrect;
-    nextChallengeEl.style.border = `2px solid ${COLORS.incorrect}`;
+    nextChallengeEl.style.setProperty("--accent-color", COLORS.incorrect);
   }
 }
 
@@ -458,8 +456,7 @@ function initializeSidePanel(user, challenge) {
 
   nextChallengeEl.disabled = true;
   nextChallengeEl.textContent = "Inprogress...";
-  nextChallengeEl.style.color = COLORS.page.gray;
-  nextChallengeEl.style.border = `2px solid ${COLORS.page.gray}`;
+  nextChallengeEl.style.setProperty("--accent-color", COLORS.page.gray);
 
   if (challenge.status === "active") return;
   
