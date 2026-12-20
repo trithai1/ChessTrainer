@@ -1,8 +1,8 @@
-import { supabase } from "./supabase";
+import { useAuthStore } from "../store/authStore";
 
 
 export async function apiFetch(path: string, options: RequestInit = {}) {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { session } = useAuthStore.getState();
 
   const headers = new Headers(options.headers);
 

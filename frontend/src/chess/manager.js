@@ -5,7 +5,7 @@ import * as utils from "../../../Logicore/utils.js";
 import ChessChallenge from "./chessChallenge.js";
 import Chess from "../../../Logicore/chess.js";
 import { getCurrentChallenge, gotoNextChallenge, submitMove } from "../services/challenge.ts";
-import { getProfile } from "../services/profile.ts";
+import { useAuthStore } from "../store/authStore.ts";
 
 
 const clamp = (min, num, max) => Math.min(Math.max(num, min), max);
@@ -475,11 +475,11 @@ async function setupChallenge() {
   let challenge = await getCurrentChallenge();
   if (challenge === null) challenge = await gotoNextChallenge();
 
-  const user = await getProfile();
+  const { profile: user } = useAuthStore.getState();
 
   const firstMove = challenge.moves.at(-1);
   chess = new Chess(challenge.fen);
-  challenge.moves.slice(0, -1).forEach(move => this.chess.makeMove(move));
+  challenge.moves.slice(0, -1).forEach(move => chess.makeMove(move));
 
   removeChessPieces();
   removeHelpers();

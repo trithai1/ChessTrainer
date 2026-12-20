@@ -6,7 +6,9 @@ import { useEffect } from "react";
 
 export function Challenge() {
   useEffect(() => {
-    initializeChallenge();
+    initializeChallenge().catch((error: unknown) => {
+      console.error(`Challenge initialization failed: `, error);
+    });
   }, []);
 
   return (

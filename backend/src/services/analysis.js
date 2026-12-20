@@ -5,6 +5,10 @@ import Chess from "../../../Logicore/chess.js";
 const require = createRequire(import.meta.url);
 const loadStockfish = require("stockfish");
 
+// Quick fix a bug with stockfish where it replaces fetch during initialization with a non-callable object
+// Long term solution would be to run stockfish in a separate worker thread/child process
+const nativeFetch = globalThis.fetch;
+
 export async function requestAnalysis({ fen, moves }) {
   let analyzeFen = fen;
   if (moves) {
@@ -37,6 +41,8 @@ export async function requestAnalysis({ fen, moves }) {
           });
         }
       });
+
+      globalThis.fetch = nativeFetch;
 
       engine.processCommand("uci");
       engine.processCommand(`position fen ${analyzeFen}`);
