@@ -34,8 +34,10 @@ export const useAuthStore = create<AuthState>()((set) => ({
     try {
       const profile = await getProfile();
       set({ profile });
+    
     } catch {
       set({ profileError: true });
+    
     } finally {
       set({ profileLoading: false });
     }

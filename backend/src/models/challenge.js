@@ -38,7 +38,7 @@ export default class ChessChallenge {
       .single()
       .throwOnError();
     
-    if (challenge.type = "puzzle") {
+    if (challenge.type === "puzzle") {
       const { data: puzzle } = await adminClient
         .from("puzzles")
         .select("*")
@@ -60,18 +60,19 @@ export default class ChessChallenge {
     
     } else {
       const { data: game } = await adminClient
-        .from("game")
+        .from("games")
         .select("*")
         .eq("id", challenge.game_id)
         .single()
         .throwOnError();
-      
-      const analysis = await requestAnalysis({ input: this.chess.movesSAN });
-      const moves = parseGamePng(game.pgn).slice(0, challenge.game_ply);
 
       this.chess = new Chess();
+
+      const moves = parseGamePng(game.pgn).slice(0, challenge.game_ply);
       moves.forEach(entry => this.chess.makeMove(entry.move));
       this.attempt.moves.forEach(entry => this.chess.makeMove(entry.move));
+
+      const analysis = await requestAnalysis({ fen: this.chess.getFen() });
       
       this.challenge = {
         ...challenge,
@@ -219,10 +220,10 @@ export default class ChessChallenge {
     }
 
     if (correct && !this.isLastMove) {      
-      const moveAnalysis = await requestAnalysis({ input: this.chess.movesSAN });
+      const moveAnalysis = await requestAnalysis({ fen: this.chess.getFen() });
       nextMoveResult = this.chess.makeMove(moveAnalysis.bestMove);
 
-      const analysis = await requestAnalysis({ input: this.chess.movesSAN });
+      const analysis = await requestAnalysis({ fen: this.chess.getFen() });
       this.challenge.currentScore = analysis.eval;
       this.challenge.bestMove = analysis.bestMove;
       this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;

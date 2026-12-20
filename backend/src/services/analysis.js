@@ -43,9 +43,9 @@ export async function requestAnalysis({ fen, moves }) {
       engine.processCommand("go depth 12");
     });
 
-    return res.json(result);
+    return result;
 
   } catch (err) {
-    return res.status(500).json({ error: err.message || "Stockfish analysis failed" });
+    throw new Error(err.message || "Stockfish analysis failed");
   }
 }

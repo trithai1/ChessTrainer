@@ -56,19 +56,26 @@ export async function getRandomPositionChallenge(rating, range = 100) {
 
   const { data: game } = await adminClient
     .from("games")
-    .select("id pgn")
-    .gte("average_elo", minRating)
-    .lte("average_elo", maxRating)
-    .order("average_elo")
-    .order("id")
-    .range(offset, offset)
+    .select("id, pgn")
+    .eq("id", 2985)
     .single()
     .throwOnError();
+
+  // const { data: game } = await adminClient
+  //   .from("games")
+  //   .select("id, pgn")
+  //   .gte("average_elo", minRating)
+  //   .lte("average_elo", maxRating)
+  //   .order("average_elo")
+  //   .order("id")
+  //   .range(offset, offset)
+  //   .single()
+  //   .throwOnError();
   
   const moves = parseGamePng(game.pgn);
   const gamePly = getRandomGamePly(moves);
 
-  const challenge = await getOrCreatePositionChallenge(game.id, gamePly, maxMoves);
+  const challenge = await getOrCreatePositionChallenge(game.id, gamePly);
   return challenge;
 }
 
@@ -171,7 +178,7 @@ function getRandomGamePly(moves) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-async function getOrCreatePositionChallenge(gameId, gamePly, maxMoves) {
+async function getOrCreatePositionChallenge(gameId, gamePly) {
   const { data: existingChallenge } = await adminClient
     .from("challenges")
     .select()

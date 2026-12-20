@@ -40,7 +40,7 @@ class ChallengeManager {
       .single()
       .throwOnError();
     
-    const challenge = Math.random() < 0.5 || true ? // only do puzzles for now. TODO: remove later when checking position challenge
+    const challenge = Math.random() < 0.5 && false ? // only do position for now. TODO: remove later
       await getRandomPuzzleChallenge(profile.puzzle_rating) :
       await getRandomPositionChallenge(profile.position_rating);
 

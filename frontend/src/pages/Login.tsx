@@ -36,7 +36,7 @@ export function Login() {
     const password = formData.get("password")?.toString() ?? "";
     const rememberMe = Boolean(formData.get("rememberMe")?.toString());
 
-    console.log(email, password, rememberMe);
+    console.log(`remember me: ${rememberMe}`);
 
     const { error } = await login(email, password);
     if (error) displayError(error.message);
