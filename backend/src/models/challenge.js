@@ -22,6 +22,8 @@ export default class ChessChallenge {
 
   async load(attempt) {
     this.attempt = attempt;
+    this.attempt.moves = [];
+    this.attempt.centipawn_losses = [];
     
     const { data: user } = await adminClient
       .from("profiles")
@@ -161,9 +163,9 @@ export default class ChessChallenge {
       this.attempt.solved = correct;
       
       ratingChange = this.getRatingChange(this.user.puzzle_rating, this.challenge.puzzle.rating, this.pass);
-      this.user.puzzle_rating = correct ?
-        Math.min(3400, this.user.puzzle_rating + ratingChange) :
-        Math.max(0, this.user.puzzle_rating + ratingChange);
+      this.user.puzzle_rating = correct
+        ? Math.min(3400, this.user.puzzle_rating + ratingChange)
+        : Math.max(0, this.user.puzzle_rating + ratingChange);
       this.updateAttempt();
     }
 
@@ -186,7 +188,8 @@ export default class ChessChallenge {
   }
 
   async submitPositionMove(move) {
-    let curMoveResult, nextMoveResult;
+    let curMoveResult, nextMoveResult, ratingChange;
+    let update = this.attempt.status === "active";
     const moveUCI = this.chess.parseToUCINotation(move);
 
     const isBest = this.chess.sameMove(move, this.challenge.bestMove);
@@ -208,35 +211,44 @@ export default class ChessChallenge {
       this.challenge.moveCount++;
     }
 
-    this.isLastMove = this.challenge.moveCount >= this.challenge.maxMoves || (correct && curMoveResult.gameStatus !== GAME_STATUS.INPROGRESS);
-    if (this.attempt.status === "active" && (this.isLastMove || !correct)) {
-      this.attempt.status = "completed";
-      this.attempt.solved = correct;
-      
-      const sum = this.challenge.ratingChanges.reduce((acc, value) => acc + value, 0);
-      const ratingChange = Math.round(sum / this.challenge.ratingChanges.length);
-      this.user.position_rating = correct ?
-        Math.min(3400, this.user.position_rating + ratingChange) :
-        Math.max(0, this.user.position_rating + ratingChange);
-    }
-
     if (this.attempt.status === "active") {
       this.attempt.moves.push(moveUCI);
 
       const loss = Math.round(Math.max(0, this.challenge.currentScore - moveScore) * 100);
       this.attempt.centipawn_losses.push(loss);
-      this.updateAttempt();
+    }
+
+    this.isLastMove = this.challenge.moveCount >= this.attempt.max_moves || (correct && curMoveResult.gameStatus !== GAME_STATUS.INPROGRESS);
+    if (this.attempt.status === "active" && (this.isLastMove || !correct)) {
+      this.attempt.status = "completed";
+      this.attempt.solved = correct;
+      
+      const sum = this.challenge.ratingChanges.reduce((acc, value) => acc + value, 0);
+      ratingChange = correct
+        ? Math.round(sum / this.challenge.ratingChanges.length)
+        : this.getRatingChange(this.user.position_rating, this.challenge.game.average_elo, false);
+      
+      this.user.position_rating = correct
+        ? Math.min(3400, this.user.position_rating + ratingChange)
+        : Math.max(0, this.user.position_rating + ratingChange);
     }
 
     if (correct && !this.isLastMove) {      
       const moveAnalysis = await requestAnalysis({ fen: this.chess.getFen() });
+      const loss = Math.round(Math.max(0, moveScore - moveAnalysis.eval) * 100);
+      const moveUCI = this.chess.parseToUCINotation(moveAnalysis.bestMove);
+
       nextMoveResult = this.chess.makeMove(moveAnalysis.bestMove);
+      this.attempt.moves.push(moveUCI);
+      this.attempt.centipawn_losses.push(loss);
 
       const analysis = await requestAnalysis({ fen: this.chess.getFen() });
       this.challenge.currentScore = analysis.eval;
       this.challenge.bestMove = analysis.bestMove;
       this.challenge.mate = analysis.mate ? Number(analysis.mate) : null;
     }
+
+    if (update) this.updateAttempt();
 
     return {
       type: ChessChallenge.POSITION,
@@ -245,9 +257,9 @@ export default class ChessChallenge {
       status: this.attempt.status,
       curMoveResult,
       nextMoveResult,
-      rating: this.user.puzzle_rating,
+      rating: this.user.position_rating,
       ratingChanges: this.challenge.ratingChanges,
-      ratingChange: this.challenge.ratingChanges.at(-1),
+      ratingChange,
       classification,
     };
   }
@@ -263,9 +275,9 @@ export default class ChessChallenge {
     });
   }
 
-  getRatingChange(playerRating, challengeRating, pass, normalizeDiff = null, k = 32) {
+  getRatingChange(playerRating, challengeRating, correct, normalizeDiff = null, k = 32) {
     const expected = 1 / (1 + 10 ** ((challengeRating - playerRating) / 400));
-    let ratingChange = Math.round(k * ((pass ? 1 : 0) - expected));
+    let ratingChange = Math.round(k * ((correct ? 1 : 0) - expected));
 
     if (normalizeDiff) {
       const diff = Math.max(0, normalizeDiff);

@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import Chess from "../../../Logicore/chess.js";
+import { PIECE_COLOR } from "../../../Logicore/chess_constants.js";
 
 
 const require = createRequire(import.meta.url);
@@ -16,15 +17,23 @@ engine.processCommand("uci");
 let queue = Promise.resolve();
 
 export async function requestAnalysis({ fen, moves }) {
-  let analyzeFen = fen;
-  if (moves) {
-    const chess = new Chess(fen);
-    moves.forEach(move => chess.makeMove(move));
-    analyzeFen = chess.getFen();
-  }
+  const chess = new Chess(fen);
+  moves?.forEach(move => chess.makeMove(move));
+  const analyzeFen = chess.getFen();
 
-  const result = queue.then(() => analyze(analyzeFen));
+  const multiplier = chess.activeColor === PIECE_COLOR.WHITE ? 1 : -1;
+
+  const result = queue
+    .then(() => analyze(analyzeFen))
+    .then(data => {
+      data.centipawns = data.centipawns === null ? null : data.centipawns * multiplier;
+      data.eval = data.eval === null ? null : data.eval * multiplier;
+      data.mate = data.mate === null ? null : data.mate * multiplier;
+      
+      return data;
+    });
   queue = result.catch(() => {});
+  
   return result;
 }
 

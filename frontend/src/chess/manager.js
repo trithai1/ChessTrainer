@@ -5,7 +5,7 @@ import * as utils from "../../../Logicore/utils.js";
 import ChessChallenge from "./chessChallenge.js";
 import Chess from "../../../Logicore/chess.js";
 import { getCurrentChallenge, gotoNextChallenge, submitMove } from "../services/challenge.ts";
-import { useAuthStore } from "../store/authStore.ts";
+import { getProfile } from "../services/profile.ts";
 
 
 const clamp = (min, num, max) => Math.min(Math.max(num, min), max);
@@ -353,7 +353,7 @@ function performPieceMove(move) {
 
 async function performChallengeMove(move) {
   move = chess.parseChessMove(move);
-  let { result } = chess.verifyMove(move) ? await submitMove(move) : null;
+  let { result } = chess.verifyMove(move) ? await submitMove(move) : { result: null };
 
   if (!result || !result.correct) {
     const piece = chess.getPiece(move.from.row, move.from.col);
@@ -475,7 +475,7 @@ async function setupChallenge() {
   let challenge = await getCurrentChallenge();
   if (challenge === null) challenge = await gotoNextChallenge();
 
-  const { profile: user } = useAuthStore.getState();
+  const user = await getProfile();
 
   const firstMove = challenge.moves.at(-1);
   chess = new Chess(challenge.fen);
@@ -592,15 +592,6 @@ export async function setupPage() {
       const randomAudio = Math.floor(Math.random() * solvedAudio.length);
       // solvedAudio[randomAudio].play();
     }
-
-    if (result.ratingChange) {
-      const rating = { puzzle: challenge.puzzleRating, position: challenge.positionRating };
-      localStorage.setItem("rating", JSON.stringify(rating));
-
-      const challengeSession = JSON.parse(localStorage.getItem("challengeSession"));
-      challengeSession.pass = challenge.pass;
-      localStorage.setItem("challengeSession", JSON.stringify(challengeSession));
-    }
   });
 
   // SVG Events
@@ -646,12 +637,6 @@ export async function setupPage() {
 
   // Setup
   // ------------
-  
-  const rating = JSON.parse(localStorage.getItem("rating"));
-  if (rating) {
-    challenge.puzzleRating = rating.puzzle;
-    challenge.positionRating = rating.position;
-  }
 
   await setupChallenge();
 }

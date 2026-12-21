@@ -73,7 +73,7 @@ export async function getRandomPositionChallenge(rating, range = 100) {
   //   .throwOnError();
   
   const moves = parseGamePng(game.pgn);
-  const gamePly = getRandomGamePly(moves);
+  const gamePly = 19; // getRandomGamePly(moves);
 
   const challenge = await getOrCreatePositionChallenge(game.id, gamePly);
   return challenge;
