@@ -8,6 +8,12 @@ const loadStockfish = require("stockfish");
 // Quick fix a bug with stockfish where it replaces fetch during initialization with a non-callable object
 // Long term solution would be to run stockfish in a separate worker thread/child process
 const nativeFetch = globalThis.fetch;
+const engine = loadStockfish("lite-single");
+globalThis.fetch = nativeFetch;
+
+engine.processCommand("uci");
+
+let queue = Promise.resolve();
 
 export async function requestAnalysis({ fen, moves }) {
   let analyzeFen = fen;
@@ -16,12 +22,18 @@ export async function requestAnalysis({ fen, moves }) {
     moves.forEach(move => chess.makeMove(move));
     analyzeFen = chess.getFen();
   }
-  
-  try {
-    const result = await new Promise((resolve, reject) => {
-      let latestEval = null;
 
-      const engine = loadStockfish("lite-single", (line) => {
+  const result = queue.then(() => analyze(analyzeFen));
+  queue = result.catch(() => {});
+  return result;
+}
+
+async function analyze(fen) {
+  return new Promise((resolve) => {
+    let latestEval = null;
+
+    engine.listener = (line) => {
+      try {
         if (line.includes("score")) {
           latestEval = line;
         }
@@ -31,7 +43,6 @@ export async function requestAnalysis({ fen, moves }) {
           const cpMatch = latestEval?.match(/score cp (-?\d+)/);
           const mateMatch = latestEval?.match(/score mate (-?\d+)/);
 
-          engine.terminate();
           resolve({
             bestMove,
             centipawns: cpMatch ? Number(cpMatch[1]) : null,
@@ -40,18 +51,13 @@ export async function requestAnalysis({ fen, moves }) {
             rawInfo: latestEval 
           });
         }
-      });
+      
+      } catch (err) {
+        throw new Error(err.message || "Stockfish analysis failed");
+      }
+    }
 
-      globalThis.fetch = nativeFetch;
-
-      engine.processCommand("uci");
-      engine.processCommand(`position fen ${analyzeFen}`);
-      engine.processCommand("go depth 12");
-    });
-
-    return result;
-
-  } catch (err) {
-    throw new Error(err.message || "Stockfish analysis failed");
-  }
+    engine.processCommand(`position fen ${fen}`);
+    engine.processCommand("go depth 12");
+  });
 }

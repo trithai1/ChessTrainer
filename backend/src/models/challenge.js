@@ -187,6 +187,7 @@ export default class ChessChallenge {
 
   async submitPositionMove(move) {
     let curMoveResult, nextMoveResult;
+    const moveUCI = this.chess.parseToUCINotation(move);
 
     const isBest = this.chess.sameMove(move, this.challenge.bestMove);
     const analysis = isBest ?
@@ -207,7 +208,7 @@ export default class ChessChallenge {
       this.challenge.moveCount++;
     }
 
-    this.isLastMove = this.challenge.moveCount >= this.challenge.maxMoves || curMoveResult.gameStatus !== GAME_STATUS.INPROGRESS;
+    this.isLastMove = this.challenge.moveCount >= this.challenge.maxMoves || (correct && curMoveResult.gameStatus !== GAME_STATUS.INPROGRESS);
     if (this.attempt.status === "active" && (this.isLastMove || !correct)) {
       this.attempt.status = "completed";
       this.attempt.solved = correct;
@@ -220,7 +221,7 @@ export default class ChessChallenge {
     }
 
     if (this.attempt.status === "active") {
-      this.attempt.moves.push(move);
+      this.attempt.moves.push(moveUCI);
 
       const loss = Math.round(Math.max(0, this.challenge.currentScore - moveScore) * 100);
       this.attempt.centipawn_losses.push(loss);

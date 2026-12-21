@@ -320,7 +320,7 @@ export default class Chess {
         const tokens = output.trim().split(/\s+/).filter(Boolean);
 
         if (!tokens.length) {
-            throw new Error("No chess move found");
+            throw new Error(`No chess move found ${notation}`);
         }
 
         return tokens[0];
