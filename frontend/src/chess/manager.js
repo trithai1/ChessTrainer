@@ -2,7 +2,6 @@ import * as spec from "./spec.js";
 import * as svg_utils from "./svg_utils.js";
 import { DEFAULT_FEN, PIECE_COLOR, GAME_STATUS, PIECE_BY_FEN, CHESS_PIECE } from "../../../Logicore/chess_constants.js";
 import * as utils from "../../../Logicore/utils.js";
-import ChessChallenge from "./chessChallenge.js";
 import Chess from "../../../Logicore/chess.js";
 import { getCurrentChallenge, gotoNextChallenge, submitMove } from "../services/challenge.ts";
 import { getProfile } from "../services/profile.ts";
@@ -80,9 +79,6 @@ let nextChallengeEl;
 let chessGrid;
 
 //--------------
-
-const challenge = new ChessChallenge();
-await challenge.load();
 
 let chess;
 
@@ -391,7 +387,7 @@ function playSound(moveResult) {
 }
 
 function updateSidePanel(result) {
-  if (result.type === ChessChallenge.POSITION) {
+  if (result.type === "position") {
     const classification = CLASSIFICATION[result?.classification ?? "default"];
     const color = Object.hasOwn(result, "classification") ? COLORS[result.classification] : COLORS.page.yellow;
 
@@ -400,23 +396,23 @@ function updateSidePanel(result) {
     moveClassificationPEl.textContent = classification;
   }
 
-  if (result.solved && result.type === ChessChallenge.PUZZLE) {
+  if (result.solved && result.type === "puzzle") {
     puzzleRatingEl.style.border = `1px solid ${COLORS.correct}`;
     puzzleRatingLabelEl.style.color = COLORS.correct;
     puzzleRatingValueEl.textContent = result.rating;
   
-  } else if (result.solved === false && result.type === ChessChallenge.PUZZLE) {
+  } else if (result.solved === false && result.type === "puzzle") {
     puzzleRatingEl.style.border = `1px solid ${COLORS.incorrect}`;
     puzzleRatingLabelEl.style.color = COLORS.incorrect;
     puzzleRatingValueEl.textContent = result.rating;
   }
   
-  if (result.solved === false && result.type === ChessChallenge.POSITION) {
+  if (result.solved === false && result.type === "position") {
     positionRatingEl.style.border = `1px solid ${COLORS.incorrect}`;
     positionRatingLabelEl.style.color = COLORS.incorrect;
     positionRatingValueEl.textContent = result.rating;
   
-  } else if (result.solved && result.type === ChessChallenge.POSITION) {
+  } else if (result.solved && result.type === "position") {
     positionRatingEl.style.border = `1px solid ${COLORS.correct}`;
     positionRatingLabelEl.style.color = COLORS.correct;
     positionRatingValueEl.textContent = result.rating;
@@ -462,7 +458,7 @@ function initializeSidePanel(user, challenge) {
   
   nextChallengeEl.disabled = false;
   const color = challenge.solved ? COLORS.correct : COLORS.incorrect;
-  if (challenge.type === ChessChallenge.PUZZLE) {
+  if (challenge.type === "puzzle") {
     puzzleRatingEl.style.border = `1px solid ${color}`;
     puzzleRatingLabelEl.style.color = color;
   } else {
