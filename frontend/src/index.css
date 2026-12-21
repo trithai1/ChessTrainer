@@ -128,7 +128,7 @@ body {
     display: flex;
     flex-direction: column;
     align-self: stretch;
-    width: min(20cqw, 20cqh);
+    min-width: min(20cqw, 20cqh);
     margin: min(5cqw, 5cqh) 0 min(5cqw, 5cqh) 0;
     border-radius: 4px;
     font-size: max(1vw, 1vh);
@@ -199,7 +199,7 @@ body {
 
     background-color: rgba(60, 58, 58, 0.85);
     margin-top: auto;
-    padding: min(3cqw, 3cqh) min(0.5cqw, 0.5cqh);
+    padding: calc(min(1cqw, 1cqh) * 3) min(1cqw, 1cqh);
     margin: auto 5px 5px 5px;
     border-radius: 8px;
     font-weight: bold;
