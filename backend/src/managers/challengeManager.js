@@ -59,7 +59,7 @@ class ChallengeManager {
       .single()
       .throwOnError();
 
-      const chessChallenge = new ChessChallenge();
+    const chessChallenge = new ChessChallenge();
     await chessChallenge.load(attempt);
     
     this.challengeManager.set(userId, chessChallenge);

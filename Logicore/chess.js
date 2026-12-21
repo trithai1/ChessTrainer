@@ -482,7 +482,18 @@ export default class Chess {
     }
 
     parseToUCISquare(square) {
-        return String.fromCharCode(97 + square.col) + (this.n - square.row);
+        let { row, col } = square;
+        const king = this.activeColor === PIECE_COLOR.WHITE ? this.king.white : this.king.black;
+        if (row === null && col === true) {
+            row = king.row;
+            col = king.col + 2;
+
+        } else if (row === true && col === null) {
+            row = king.row;
+            col = king.col - 2;
+        }
+        
+        return String.fromCharCode(97 + col) + (this.n - row);
     }
 
     parseToUCINotation(move) {
@@ -596,12 +607,13 @@ export default class Chess {
     makeMove(input) {
         const move = this.parseChessMove(input);
         const san = this.parseToSANNotation(move);
+        const uci = this.parseToUCINotation(move);
         
         const moveResult = this.applyMove(move);
         if (moveResult.success) {
             moveResult.san = san;
             this.movesSAN.push(san);
-            this.movesUCI.push(this.parseToUCINotation(move));
+            this.movesUCI.push(uci);
         }
         return moveResult;
     }

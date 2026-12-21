@@ -479,7 +479,10 @@ async function setupChallenge() {
 
   const firstMove = challenge.moves.at(-1);
   chess = new Chess(challenge.fen);
-  challenge.moves.slice(0, -1).forEach(move => chess.makeMove(move));
+  challenge.moves.slice(0, -1).forEach(move => {
+    const moveResult = chess.makeMove(move);
+    if (!moveResult.success) throw new Error(`Invalid move (${move}) at fen (${chess.getFen()})`);
+  });
 
   removeChessPieces();
   removeHelpers();

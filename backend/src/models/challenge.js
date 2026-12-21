@@ -69,8 +69,16 @@ export default class ChessChallenge {
       this.chess = new Chess();
 
       const moves = parseGamePng(game.pgn).slice(0, challenge.game_ply);
-      moves.forEach(entry => this.chess.makeMove(entry.move));
-      this.attempt.moves.forEach(entry => this.chess.makeMove(entry.move));
+      
+      moves.forEach(entry => {
+        const moveResult = this.chess.makeMove(entry.move);
+        if (!moveResult.success) throw new Error(`Invalid move (${entry.move}) for fen (${this.chess.getFen()})`);
+      });
+      
+      this.attempt.moves.forEach(move => {
+        const moveResult = this.chess.makeMove(move);
+        if (!moveResult.success) throw new Error(`Invalid move (${move}) for fen (${this.chess.getFen()})`);
+      });
 
       const analysis = await requestAnalysis({ fen: this.chess.getFen() });
       
