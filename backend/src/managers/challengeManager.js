@@ -40,9 +40,9 @@ class ChallengeManager {
       .single()
       .throwOnError();
     
-    const challenge = Math.random() < 0.5 ?
-      await getRandomPuzzleChallenge(profile.puzzle_rating) :
-      await getRandomPositionChallenge(profile.position_rating);
+    const challenge = Math.random() < 0.5 && false
+      ? await getRandomPuzzleChallenge(profile.puzzle_rating)
+      : await getRandomPositionChallenge(profile.position_rating);
 
     const rating = challenge.type === "puzzle" ? profile.puzzle_rating : profile.position_rating;
     
