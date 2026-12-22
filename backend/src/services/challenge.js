@@ -54,13 +54,6 @@ export async function getRandomPositionChallenge(rating, range = 100) {
 
   const offset = Math.floor(Math.random() * count);
 
-  // const { data: game } = await adminClient
-  //   .from("games")
-  //   .select("id, pgn")
-  //   .eq("id", 2985)
-  //   .single()
-  //   .throwOnError();
-
   const { data: game } = await adminClient
     .from("games")
     .select("id, pgn")
@@ -74,7 +67,6 @@ export async function getRandomPositionChallenge(rating, range = 100) {
   
   const moves = parseGamePng(game.pgn);
   const gamePly = getRandomGamePly(moves);
-  // const gamePly = 19;
 
   const challenge = await getOrCreatePositionChallenge(game.id, gamePly);
   return challenge;
