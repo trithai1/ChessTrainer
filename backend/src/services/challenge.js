@@ -19,13 +19,20 @@ export async function getRandomPuzzleChallenge(rating, range = 100) {
   const { data: puzzle } = await adminClient
     .from("puzzles")
     .select("id")
-    .gte("rating", minRating)
-    .lte("rating", maxRating)
-    .order("rating")
-    .order("id")
-    .range(offset, offset)
+    .eq("id", "9eKfa")
     .single()
     .throwOnError();
+
+  // const { data: puzzle } = await adminClient
+  //   .from("puzzles")
+  //   .select("id")
+  //   .gte("rating", minRating)
+  //   .lte("rating", maxRating)
+  //   .order("rating")
+  //   .order("id")
+  //   .range(offset, offset)
+  //   .single()
+  //   .throwOnError();
   
   const challenge = await getOrCreatePuzzleChallenge(puzzle.id);
   return challenge;

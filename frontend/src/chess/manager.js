@@ -80,7 +80,31 @@ let chessGrid;
 
 //--------------
 
-let chess;
+let chess, playerColor, isFlipped;
+
+function adjustRow(row) {
+  if (typeof row === "boolean" || row == null) return row;
+  return isFlipped ? 7 - row : row;
+}
+
+function adjustCol(col) {
+  if (typeof col === "boolean" || col == null) return col;
+  return isFlipped ? 7 - col : col;
+}
+
+function adjustMove(move) {
+  return {
+    from: {
+      row: adjustRow(move.from.row),
+      col: adjustRow(move.from.col),
+    },
+    to: {
+      row: adjustRow(move.to.row),
+      col: adjustRow(move.to.col),
+    },
+    promotion: move.promotion,
+  };
+}
 
 async function openPromotionOverlay(move) {
   promotionOverlay.style.display = "grid";
@@ -146,24 +170,26 @@ function addHelpers(chess, row, col) {
   highlightHelper.zIndex = spec.PAGE_INDEX.HELPER;
   chessGrid.appendChild(highlightHelper);
 
-  const moves = chess.moves([row, col]);
-  for (let i = 0; i < moves.length; i++) {
-    const [_row, _col] = moves[i];
+  const moves = chess.moves([adjustRow(row), adjustCol(col)]);
+  const adjustedMoves = moves.map(move => [ adjustRow(move.row), adjustCol(move.col) ]);
+
+  for (let i = 0; i < adjustedMoves.length; i++) {
+    const [_row, _col] = adjustedMoves[i];
     const castle = chess.getCastle();
     if (_row == null && _col == true) { // castle kingside
-      moves.push([row, col + 2]);
-      moves.push([row, castle.kingside.rook.col]);
+      adjustedMoves.push([row, col + 2]);
+      adjustedMoves.push([row, adjustCol(castle.kingside.rook.col)]);
       continue;
     }
     else if (_row == true && _col == null) { // castle queenside
-      moves.push([row, col - 2]);
-      moves.push([row, castle.queenside.rook.col]);
+      adjustedMoves.push([row, col - 2]);
+      adjustedMoves.push([row, adjustCol(castle.queenside.rook.col)]);
       continue;
     }
 
     const moveHelper = document.createElement("div");
 
-    if (chess.isOpenSquare(_row, _col)) {
+    if (chess.isOpenSquare(adjustRow(_row), adjustCol(_col))) {
       const moveCircle = document.createElement("div");
       moveCircle.className = "helper move-circle";
       moveCircle.zIndex = spec.PAGE_INDEX.HELPER;
@@ -227,18 +253,21 @@ function fenToChessboard(fen = DEFAULT_FEN) {
     const isChessPiece = utils.isLower(char) || utils.isUpper(char);
     if (!isChessPiece) { continue; }
 
+    const [ pieceRow, pieceCol ] = [ adjustRow(row), adjustCol(col) ];
+
     const pieceColor = PIECE_BY_FEN[char].color;
     cssPiece = utils.fenToCssPiece(char);
     const chessPiece = document.createElement("div");
-    chessPiece.className = `piece ${cssPiece} cell-${row}-${col}`;
-    chessPiece.style.gridRow = row + 1;
-    chessPiece.style.gridColumn = col + 1;
+    chessPiece.className = `piece ${cssPiece} cell-${pieceRow}-${pieceCol}`;
+    chessPiece.style.gridRow = pieceRow + 1;
+    chessPiece.style.gridColumn = pieceCol + 1;
     chessPiece.style.zIndex = spec.PAGE_INDEX.PIECE;
 
     chessPiece.addEventListener("mousedown", event => {
       event.preventDefault(); // Prevent text selection
       if (event.button != 0 || pieceColor !== chess.activeColor || chess.gameStatus !== GAME_STATUS.INPROGRESS) { return; }
       // The bug should be fixed, but this is still just in case anything happens with mouseup not triggering.
+      
       // Just an extra layer of protection.
       if (draggingPiece !== null) {
         draggingPiece.className = prevClassName;
@@ -266,7 +295,7 @@ function fenToChessboard(fen = DEFAULT_FEN) {
       chessPiece.style.zIndex = spec.PAGE_INDEX.DRAGGING_PIECE;
 
       removeHelpers();
-      if (chess.isActivePiece(prevRow, prevCol)) {
+      if (chess.isActivePiece(adjustRow(prevRow), adjustCol(prevCol))) {
         addHelpers(chess, prevRow, prevCol);
       }
     });
@@ -289,71 +318,79 @@ function revertPiece(piece, row, col) {
 }
 
 function applyMoveResult(moveResult) {
-  const piece = getChessPiece(moveResult.piece, moveResult.from.row, moveResult.from.col);
+  const [ fromRow, fromCol ] = [ adjustRow(moveResult.from.row), adjustCol(moveResult.from.col) ];
+  const [ toRow, toCol ] = [ adjustRow(moveResult.to.row), adjustCol(moveResult.to.col) ];
+
+  const piece = getChessPiece(moveResult.piece, fromRow, fromCol);
   if (!moveResult.success) {
-    revertPiece(moveResult.piece, moveResult.from.row, moveResult.from.col, piece);
+    revertPiece(moveResult.piece, fromRow, fromCol, piece);
     return false;
   }
 
   const castle = moveResult.kingsideCastle ?? moveResult.queensideCastle ?? null;
   if (castle) {
-    piece.className = `piece ${castle.king.piece.css} cell-${castle.king.row}-${castle.kingFile}`;
-    piece.style.gridRow = castle.king.row + 1;
-    piece.style.gridColumn = castle.kingFile + 1;
+    const [ kingRow, kingCol ] = [ adjustRow(castle.king.row), adjustCol(castle.kingFile) ];
+    
+    piece.className = `piece ${castle.king.piece.css} cell-${kingRow}-${kingCol}`;
+    piece.style.gridRow = kingRow + 1;
+    piece.style.gridColumn = kingCol + 1;
     piece.style.transform = "";
     piece.style.zIndex = spec.PAGE_INDEX.PIECE;
 
     const rook = moveResult.kingsideCastle ? moveResult.kingsideCastle.rook.piece : moveResult.queensideCastle.rook.piece;
     const rookPiece = getChessPiece(rook, castle.rook.row, castle.rook.col);
-    rookPiece.className = `piece ${castle.rook.piece.css} cell-${castle.rook.row}-${castle.rookFile}`;
-    rookPiece.style.gridRow = castle.rook.row + 1;
-    rookPiece.style.gridColumn = castle.rookFile + 1;
+    const [ rookRow, rookCol ] = [ adjustRow(castle.rook.row), adjustCol(castle.rookFile) ];
+    
+    rookPiece.className = `piece ${castle.rook.piece.css} cell-${rookRow}-${rookCol}`;
+    rookPiece.style.gridRow = rookRow + 1;
+    rookPiece.style.gridColumn = rookCol + 1;
     rookPiece.style.transform = "";
     rookPiece.style.zIndex = spec.PAGE_INDEX.PIECE;
+  
   } else {
-    piece.className = `piece ${moveResult.piece.css} cell-${moveResult.to.row}-${moveResult.to.col}`;
-    piece.style.gridRow = moveResult.to.row + 1;
-    piece.style.gridColumn = moveResult.to.col + 1;
+    piece.className = `piece ${moveResult.piece.css} cell-${toRow}-${toCol}`;
+    piece.style.gridRow = toRow + 1;
+    piece.style.gridColumn = toCol + 1;
     piece.style.transform = "";
     piece.style.zIndex = spec.PAGE_INDEX.PIECE;
 
     if (moveResult.promotion)
-      piece.className = `piece ${moveResult.promotion.css} cell-${moveResult.to.row}-${moveResult.to.col}`;
+      piece.className = `piece ${moveResult.promotion.css} cell-${toRow}-${toCol}`;
   }
 
   if (moveResult.captured) {
-    const capturedPiece = getChessPiece(moveResult.captured.piece, moveResult.captured.row, moveResult.captured.col);
+    const [ capturedRow, capturedCol ] = [ adjustRow(moveResult.captured.row), adjustCol(moveResult.captured.col) ];
+    const capturedPiece = getChessPiece(moveResult.captured.piece, capturedRow, capturedCol);
     capturedPiece.remove();
   }
 
   playSound(moveResult);
 
-  // is win/lose/draw
-  if (moveResult.gameStatus === GAME_STATUS.WHITE_WIN) { alert("WHITE WINS!"); }
-  else if (moveResult.gameStatus === GAME_STATUS.BLACK_WIN) { alert("BLACK WINS!"); }
-  else if (moveResult.gameStatus === GAME_STATUS.DRAW) { alert("DRAW."); }
-
-  if (moveResult.to.row != moveResult.from.row || moveResult.to.col != moveResult.from.col) {
+  if (toRow != fromRow || toCol != fromCol) {
     removeHelpers();
     removeMoveHighlight();
-    addMoveHighlight(moveResult.from.row, moveResult.from.col, moveResult.to.row, moveResult.to.col);
+    addMoveHighlight(fromRow, fromCol, toRow, toCol);
   }
   return true;
 }
 
+// assumes move comes in in-relation to white
 function performPieceMove(move) {
   move = chess.parseChessMove(move);
   const moveResult = chess.makeMove(move);
   return applyMoveResult(moveResult);
 }
 
+// assumes move comes in in-relation to white
 async function performChallengeMove(move) {
   move = chess.parseChessMove(move);
+  const adjustedMove = adjustMove(move);
+
   let { result } = chess.verifyMove(move) ? await submitMove(move) : { result: null };
 
   if (!result || !result.correct) {
     const piece = chess.getPiece(move.from.row, move.from.col);
-    revertPiece(piece, move.from.row, move.from.col);
+    revertPiece(piece, adjustedMove.from.row, adjustedMove.from.col);
     return result;
   }
 
@@ -480,6 +517,10 @@ async function setupChallenge() {
     if (!moveResult.success) throw new Error(`Invalid move (${move}) at fen (${chess.getFen()})`);
   });
 
+  // first move is done by computer, so playerColor is inverse of activeColor
+  playerColor = !chess.activeColor;
+  isFlipped = playerColor === PIECE_COLOR.BLACK;
+
   removeChessPieces();
   removeHelpers();
   svg_utils.removeAllSVG();
@@ -569,7 +610,7 @@ export async function setupPage() {
       promotion: null,
     }
 
-    if (chess.isPromotion(move)) {
+    if (chess.isPromotion(adjustMove(move))) {
       selectedPiece = draggingPiece;
       draggingPiece.className = prevClassName;
       draggingPiece.style.gridRow = prevRow + 1;
@@ -580,7 +621,7 @@ export async function setupPage() {
       draggingPiece = null;
       return;
     }
-    const result = await performChallengeMove(move);
+    const result = await performChallengeMove(adjustMove(move));
     draggingPiece = null;
 
     if (!result) return;
