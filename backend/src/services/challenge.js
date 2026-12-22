@@ -17,23 +17,23 @@ export async function getRandomPuzzleChallenge(rating, range = 100) {
   const offset = Math.floor(Math.random() * count);
 
   // g6g5 f5g4 f2e2 e5g5
-  const { data: puzzle } = await adminClient
-    .from("puzzles")
-    .select("id")
-    .eq("id", "ujWHR")
-    .single()
-    .throwOnError();
-
   // const { data: puzzle } = await adminClient
   //   .from("puzzles")
   //   .select("id")
-  //   .gte("rating", minRating)
-  //   .lte("rating", maxRating)
-  //   .order("rating")
-  //   .order("id")
-  //   .range(offset, offset)
+  //   .eq("id", "DQYwW")
   //   .single()
   //   .throwOnError();
+
+  const { data: puzzle } = await adminClient
+    .from("puzzles")
+    .select("id")
+    .gte("rating", minRating)
+    .lte("rating", maxRating)
+    .order("rating")
+    .order("id")
+    .range(offset, offset)
+    .single()
+    .throwOnError();
   
   const challenge = await getOrCreatePuzzleChallenge(puzzle.id);
   return challenge;
@@ -54,26 +54,27 @@ export async function getRandomPositionChallenge(rating, range = 100) {
 
   const offset = Math.floor(Math.random() * count);
 
-  const { data: game } = await adminClient
-    .from("games")
-    .select("id, pgn")
-    .eq("id", 2985)
-    .single()
-    .throwOnError();
-
   // const { data: game } = await adminClient
   //   .from("games")
   //   .select("id, pgn")
-  //   .gte("average_elo", minRating)
-  //   .lte("average_elo", maxRating)
-  //   .order("average_elo")
-  //   .order("id")
-  //   .range(offset, offset)
+  //   .eq("id", 2985)
   //   .single()
   //   .throwOnError();
+
+  const { data: game } = await adminClient
+    .from("games")
+    .select("id, pgn")
+    .gte("average_elo", minRating)
+    .lte("average_elo", maxRating)
+    .order("average_elo")
+    .order("id")
+    .range(offset, offset)
+    .single()
+    .throwOnError();
   
   const moves = parseGamePng(game.pgn);
-  const gamePly = 19; // getRandomGamePly(moves);
+  const gamePly = getRandomGamePly(moves);
+  // const gamePly = 19;
 
   const challenge = await getOrCreatePositionChallenge(game.id, gamePly);
   return challenge;

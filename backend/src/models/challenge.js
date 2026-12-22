@@ -162,7 +162,7 @@ export default class ChessChallenge {
       this.attempt.status = "completed";
       this.attempt.solved = correct;
       
-      ratingChange = this.getRatingChange(this.user.puzzle_rating, this.challenge.puzzle.rating, this.pass);
+      ratingChange = this.getRatingChange(this.user.puzzle_rating, this.challenge.puzzle.rating, correct);
       this.user.puzzle_rating = correct
         ? Math.min(3400, this.user.puzzle_rating + ratingChange)
         : Math.max(0, this.user.puzzle_rating + ratingChange);

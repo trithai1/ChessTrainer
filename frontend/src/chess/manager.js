@@ -360,13 +360,13 @@ async function performChallengeMove(move) {
   performPieceMove({
     from: result.curMoveResult.from,
     to: result.curMoveResult.to,
-    promotion: result.curMoveResult.promotion,
+    promotion: result.curMoveResult.promotion?.type ?? null,
   });
 
   if (result.status === "active") performPieceMove({
     from: result.nextMoveResult.from,
     to: result.nextMoveResult.to,
-    promotion: result.nextMoveResult.promotion,
+    promotion: result.nextMoveResult.promotion?.type ?? null,
   });
 
   return result;
@@ -545,7 +545,7 @@ export async function setupPage() {
   // --------------
 
   document.addEventListener("mousemove", event => {
-    if (!draggingPiece) return;
+    if (!draggingPiece || !(event.buttons & 1)) return;
 
     const x = clamp(chessGridBounds.left, event.clientX, chessGridBounds.right) - offSetX;
     const y = clamp(chessGridBounds.top, event.clientY, chessGridBounds.bottom) - offSetY;

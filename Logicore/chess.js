@@ -448,7 +448,7 @@ export default class Chess {
         move = {
             from: this._parseChessCoords(move.from),
             to: this._parseChessCoords(move.to),
-            promotion: move.promotion ? move.promotion.toLowerCase() : null,
+            promotion: move.promotion?.toLowerCase() ?? null,
         }
         return move;
     }
@@ -506,7 +506,7 @@ export default class Chess {
         if (typeof moveObj !== "object" || moveObj === null || Array.isArray(moveObj)) {
             throw new Error(`Invalid square: ${square}`);
         }
-        return this.parseToUCISquare(moveObj.from) + this.parseToUCISquare(moveObj.to) + (moveObj.promotion?.toLowerCase ?? "");
+        return this.parseToUCISquare(moveObj.from) + this.parseToUCISquare(moveObj.to) + (moveObj.promotion?.toLowerCase() ?? "");
     }
 
     parseToSANNotation(move) {
