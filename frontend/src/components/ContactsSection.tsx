@@ -1,8 +1,4 @@
-export function ContactsSection() {
-  function handleContactSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-  }
-  
+export function ContactsSection() {  
   return (
     <section className="about-section contacts">
       <div>
