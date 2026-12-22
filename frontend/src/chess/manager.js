@@ -532,6 +532,8 @@ export async function setupPage() {
 
   chessGrid = document.getElementById("chess-grid");
 
+  svg_utils.initializeSVG();
+
   // Events
   // ------------
 

@@ -1,4 +1,8 @@
-const SVG_CONTAINER = document.getElementById("svg-container");
+let SVG_CONTAINER;
+
+export function initializeSVG() {
+  SVG_CONTAINER = document.getElementById("svg-container");
+}
 
 // Assumes Base 10. That viewbox width/height 10 units = 1 cell
 const ARROW = [[1, -1.2], [3.5, -1.2], [3.1, -4], [8, 0], [3.1, 4], [3.5, 1.2], [1, 1.2]]; // Arrow pointing right. Length 1
