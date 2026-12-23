@@ -124,28 +124,28 @@ async function openPromotionOverlay(move) {
   qPromotion.onclick = async () => {
     promotionOverlay.style.display = "none";
     move.promotion = CHESS_PIECE.QUEEN;
-    const result = await performChallengeMove(move);
+    const result = await performChallengeMove(adjustMove(move));
     updateSidePanel(result);
   };
 
   nPromotion.onclick = async () => {
     promotionOverlay.style.display = "none";
     move.promotion = CHESS_PIECE.KNIGHT;
-    const result = await performChallengeMove(move);
+    const result = await performChallengeMove(adjustMove(move));
     updateSidePanel(result);
   };
 
   rPromotion.onclick = async () => {
     promotionOverlay.style.display = "none";
     move.promotion = CHESS_PIECE.ROOK;
-    const result = await performChallengeMove(move);
+    const result = await performChallengeMove(adjustMove(move));
     updateSidePanel(result);
   };
 
   bPromotion.onclick = async () => {
     promotionOverlay.style.display = "none";
     move.promotion = CHESS_PIECE.BISHOP;
-    const result = await performChallengeMove(move);
+    const result = await performChallengeMove(adjustMove(move));
     updateSidePanel(result);
   }
 }
