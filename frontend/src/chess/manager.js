@@ -171,7 +171,7 @@ function addHelpers(chess, row, col) {
   chessGrid.appendChild(highlightHelper);
 
   const moves = chess.moves([adjustRow(row), adjustCol(col)]);
-  const adjustedMoves = moves.map(move => [ adjustRow(move.row), adjustCol(move.col) ]);
+  const adjustedMoves = moves.map(([ row, col ]) => [ adjustRow(row), adjustCol(col) ]);
 
   for (let i = 0; i < adjustedMoves.length; i++) {
     const [_row, _col] = adjustedMoves[i];
