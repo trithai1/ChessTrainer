@@ -15,10 +15,7 @@ const audio = {
   castle: new Audio("src/assets/audio/castle.mp3"),
   promotion: new Audio("src/assets/audio/promotion.mp3"),
   check: new Audio("src/assets/audio/check.mp3"),
-  mmmHeavy: new Audio("src/assets/audio/heavy_male_mmm.mp3"),
-  mmmLow: new Audio("src/assets/audio/male_mmmm_low.mp3"),
-  mmmHigh: new Audio("src/assets/audio/male_mmmm_high.mp3"),
-  meow: new Audio("src/assets/audio/cat_meow.mp3"),
+  successChime: new Audio("src/assets/audio/success-chime.mp3"),
 };
 
 // Elements
@@ -626,11 +623,7 @@ export async function setupPage() {
 
     if (!result) return;
     updateSidePanel(result);
-    if (result.solved) {
-      const solvedAudio = [audio.meow, audio.mmmHeavy, audio.mmmHigh, audio.mmmLow];
-      const randomAudio = Math.floor(Math.random() * solvedAudio.length);
-      // solvedAudio[randomAudio].play();
-    }
+    if (result.solved) audio.successChime.play();
   });
 
   // SVG Events
